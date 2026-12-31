@@ -6,6 +6,8 @@ export const perc = (x) => `${Math.round(x * 100)}%`;
 export const segno = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1).replace(".", ",")}%`;
 export const quota = (x) => x.toFixed(2).replace(".", ",");
 export const migliaia = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+export const euro = (x) => `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".")} €`;
+export const leggiEuro = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 0 && v < 100000 ? Math.round(v * 100) / 100 : null; };
 export const leggiQuota = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 1 && v < 1000 ? v : null; };
 
 export const valore = (p, q) => p * q - 1;
@@ -44,8 +46,25 @@ export function chiudi(registro, esiti) {
   return registro.map((g) => (g.vinta == null && esiti?.[g.id] ? { ...g, vinta: esiti[g.id] === g.lato } : g));
 }
 
-export function bilancio(registro) {
+const chiaveGiocata = (g) => `${g.id}-${g.lato}`;
+
+// Unisce i registri di due dispositivi: per ogni giocata vale la modifica più recente e un esito noto non si perde.
+// Le giocate tolte restano segnate come tali per 30 giorni, altrimenti un altro dispositivo le rimetterebbe.
+export function unisci(a, b, ora) {
+  const m = new Map();
+  for (const g of [...a, ...b]) {
+    const k = chiaveGiocata(g), x = m.get(k);
+    const nuova = !x || (g.mod ?? 0) > (x.mod ?? 0) ? g : x;
+    m.set(k, { ...nuova, vinta: nuova.vinta ?? x?.vinta ?? g.vinta ?? null });
+  }
+  return [...m.values()].filter((g) => !g.tolta || g.inizio > ora - 30 * 86400)
+    .sort((x, y) => x.inizio - y.inizio || (chiaveGiocata(x) < chiaveGiocata(y) ? -1 : 1));
+}
+
+export function bilancio(tutte) {
+  const registro = tutte.filter((g) => !g.tolta), soldi = registro.filter((g) => g.vinta != null && g.puntata);
   const c = registro.filter((g) => g.vinta != null);
   const utile = c.reduce((s, g) => s + (g.vinta ? g.quota - 1 : -1), 0);
-  return { segnate: registro.length, chiuse: c.length, vinte: c.filter((g) => g.vinta).length, utile, roi: c.length ? utile / c.length : null };
+  return { segnate: registro.length, chiuse: c.length, vinte: c.filter((g) => g.vinta).length, utile, roi: c.length ? utile / c.length : null,
+    puntati: soldi.reduce((s, g) => s + g.puntata, 0), guadagno: soldi.reduce((s, g) => s + g.puntata * (g.vinta ? g.quota - 1 : -1), 0) };
 }
