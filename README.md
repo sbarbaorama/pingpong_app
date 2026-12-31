@@ -8,15 +8,15 @@ Indirizzo: https://sbarbaorama.github.io/pingpong_app/
 
 ## Come funziona
 
-La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive in `consigli.json` nel repository privato `pingpong_dati`. L'app è una pagina statica che lo legge ogni 2 minuti con un token GitHub in sola lettura. Token e registro delle giocate restano nel browser: qui c'è solo il codice.
+La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive in `consigli.json` nel repository privato `pingpong_dati`. L'app è una pagina statica che lo legge ogni 2 minuti con un token GitHub. Le giocate che segni vanno in `registro.json`, nello stesso repository privato, e sono uguali su tutti i dispositivi. Il token resta nel browser: qui c'è solo il codice.
 
 - I consigli spariscono se le quote hanno più di 50 minuti e quando la partita inizia.
 - «Finora» è la percentuale reale dei consigli passati nella stessa fascia. Sotto i 30 casi non si mostra.
-- Il registro di prova segue le giocate che segni, su quel dispositivo. Il risultato arriva da solo se apri l'app entro 14 giorni.
+- Nel registro la puntata in euro è facoltativa. Senza rete la giocata resta sul dispositivo e parte appena torna. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
 ## Primo avvio
 
-1. Crea un [token GitHub](https://github.com/settings/personal-access-tokens/new) limitato a `pingpong_dati`, con «Contents: Read-only».
+1. Crea un [token GitHub](https://github.com/settings/personal-access-tokens/new) limitato a `pingpong_dati`, con «Contents: Read and write».
 2. Apri l'app, incolla il token e premi «Salva e collega».
 
 ## Sviluppo
