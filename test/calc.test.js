@@ -137,3 +137,9 @@ test("BankBet riceve singole e multiple già compilate", () => {
 test("guadagno puntando 1 € su ogni segnale", () => {
   assert.deepEqual([{ n: 20, roi: 0.0828 }, { n: 2, roi: -0.1665 }, { n: 3361, roi: -0.0366 }, { n: 40000, roi: 0.05 }].map(C.guadagno), ["+1,66 €", "−0,33 €", "−123 €", "+2.000 €"]);
 });
+
+test("sul telefono il menu non sparisce con la testata", async () => {
+  const { readFileSync } = await import("node:fs"), leggiFile = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.match(leggiFile("index.html"), /<header class="testa">.*<nav id="nav"/);
+  assert.doesNotMatch(leggiFile("css/app.css"), /(^|[},{])\s*(\.testa|header|nav|#nav)\s*\{[^}]*display:\s*none/m);
+});
