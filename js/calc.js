@@ -1,5 +1,5 @@
 // Conti dell'app, senza schermate: si provano con node --test.
-export const VECCHIE = 40 * 60;      // oltre, le quote non sono più affidabili e i consigli si nascondono
+export const VECCHIE = 50 * 60;      // oltre, le quote non sono più affidabili e i consigli si nascondono
 export const POCHI = 30;             // sotto, la percentuale reale non si mostra
 
 export const perc = (x) => `${Math.round(x * 100)}%`;

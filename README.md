@@ -10,7 +10,7 @@ Indirizzo: https://sbarbaorama.github.io/pingpong_app/
 
 La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive in `consigli.json` nel repository privato `pingpong_dati`. L'app è una pagina statica che lo legge ogni 2 minuti con un token GitHub in sola lettura. Token e registro delle giocate restano nel browser: qui c'è solo il codice.
 
-- I consigli spariscono se le quote hanno più di 40 minuti e quando la partita inizia.
+- I consigli spariscono se le quote hanno più di 50 minuti e quando la partita inizia.
 - «Finora» è la percentuale reale dei consigli passati nella stessa fascia. Sotto i 30 casi non si mostra.
 - Il registro di prova segue le giocate che segni, su quel dispositivo. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
