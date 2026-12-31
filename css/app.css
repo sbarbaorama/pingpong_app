@@ -43,7 +43,7 @@ th,td{padding:10px 8px;border-top:1px solid var(--linea);text-align:right;font-w
 
 /* Scheda della partita: le due racchette */
 .scheda>.scorre{display:flex;flex-direction:column;gap:20px}
-.duello{--h:324px;--w:min(calc(var(--h)*.51),43vw);position:relative;display:grid;grid-template-columns:1fr 1fr;height:var(--h);margin:0 -14px;overflow:hidden;background:var(--carta)}
+.duello{--h:350px;--w:min(calc(var(--h)*.51),43vw);position:relative;display:grid;grid-template-columns:1fr 1fr;height:var(--h);margin:0 -14px;overflow:hidden;background:var(--carta)}
 .meta{container-type:inline-size;position:relative;padding:16px 14px}.meta.nera{background:var(--nero);color:#fff;text-align:right}
 .nome{font-size:min(26px,calc((100cqw)/(var(--l)*.7)));line-height:1.02;overflow-wrap:break-word}.meta p:not(.nome){margin-top:6px;font-size:14px;line-height:1.3}.meta .q b{font-size:18px}
 .meta svg{position:absolute;width:var(--w);height:auto;bottom:calc(var(--h)*-.2);left:calc(50% - var(--w)/2)}.meta:not(.nera) svg{transform:rotate(9deg)}.meta.nera svg{transform:rotate(-9deg)}
@@ -72,7 +72,16 @@ input::placeholder{color:var(--muto);opacity:1}.campi input::placeholder{color:#
 .colonne{display:grid;gap:18px}.campo{display:flex;flex-direction:column;gap:6px;font-weight:600}.campo input{height:48px;border:2px solid var(--forte);background:var(--carta);padding:0 12px;font-weight:400}
 input[aria-invalid]{border-color:var(--palla);outline:2px solid var(--palla)}.link{border:0;background:none;padding:6px 0;min-height:32px;text-decoration:underline;font-size:13px}ol{margin:0;padding-left:20px}li+li{margin-top:8px}
 
-@media (max-width:359px){.misura{grid-template-columns:140px minmax(0,1fr)}.lista .o{width:54px}.lista .p{width:90px}.lista .p>div{gap:6px}}
+.posto{font:600 12px/1 Archivo,sans-serif;color:var(--muto);margin-left:6px;white-space:nowrap}.scelta .posto{color:#fff}.mondo{display:inline-block;background:var(--palla);color:#17181c;font-size:12px;font-weight:700;line-height:1.3;padding:1px 6px;white-space:nowrap}
+
+/* Classifica e giocatore */
+.filtri{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}.filtri label{display:flex;align-items:center;gap:10px;font-weight:600;flex:1 1 200px;max-width:340px}.filtri input{flex:1;min-width:0;height:44px;border:2px solid var(--forte);background:var(--carta);padding:0 10px;font-weight:400}
+.graduatoria .pos{width:54px;font-stretch:115%;font-weight:800}.graduatoria tbody .pos{font-size:17px}.graduatoria th:nth-child(2),.gare th:nth-child(2){text-align:left}.graduatoria tbody th,.gare tbody th{font-weight:700;font-size:15px}.graduatoria a,.gare a{text-decoration:none}.graduatoria a:hover,.gare a:hover,.meta a:hover{text-decoration:underline}.graduatoria .mondo{display:table;margin-top:3px}.graduatoria td{white-space:nowrap}.nostro>*{background:var(--tasto)}
+.var{font-size:13px;font-weight:600;color:var(--muto);white-space:nowrap}.var.su{color:var(--ink)}
+.dati{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dati>div{background:var(--carta);padding:12px}.dati dt{font-size:13px;color:var(--muto)}.dati dd{margin:4px 0 0;font-size:13px;color:var(--muto)}.dati b{display:block;font-size:27px;line-height:1.1;color:var(--ink)}
+.prossima{display:flex;align-items:center;gap:14px;background:var(--nero);color:#fff;padding:12px 14px;text-decoration:none}.prossima b{display:block;font-size:16px}.gare td{white-space:nowrap}.gare td:first-child{font-weight:400;color:var(--muto)}
+
+@media (max-width:359px){.graduatoria tbody th{overflow-wrap:anywhere;font-size:14px}.graduatoria :is(td,th),.gare :is(td,th){padding-left:5px;padding-right:5px}.gare td:first-child{white-space:normal}.graduatoria .pos{width:44px}.dati{gap:4px}.dati>div{padding:10px 8px}.dati b{font-size:22px}.misura{grid-template-columns:140px minmax(0,1fr)}.lista .o{width:54px}.lista .p{width:90px}.lista .p>div{gap:6px}}
 @media (min-width:1000px){body{padding-bottom:0}
 .testa{display:flex;align-items:center;gap:6px;height:56px;padding:0 24px;background:var(--rosso);color:#fff}.testa strong{display:flex;align-items:center;gap:10px;font-size:20px;margin-right:22px}.testa strong svg{transform:rotate(35deg)}#ora{margin-left:auto;font-size:14px}
 nav{position:static;background:none;border:0;padding:0;gap:4px}nav a{flex:none;min-height:56px;padding:0 16px;font-size:15px}nav a:not([aria-current]):hover{background:#b51024}

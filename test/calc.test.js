@@ -106,3 +106,9 @@ test("bolletta: basta una persa, servono tutte vinte, e gli esiti parziali non s
   assert.equal(C.chiudi([b], { 2: "c" })[0].vinta, false);
   assert.equal(C.unisci([b], meta, 2000)[0].gambe[0].vinta, true);
 });
+
+test("la ricerca nella classifica ignora maiuscole, accenti e ordine", () => {
+  assert.ok(C.corrisponde("HORÁK Jan", "jan horak"));
+  assert.ok(C.corrisponde("Yan Krol", ""));
+  assert.ok(!C.corrisponde("Yan Krol", "krolenko"));
+});
