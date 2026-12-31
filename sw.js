@@ -1,6 +1,6 @@
 // L'app si apre anche senza rete e si aggiorna da sola: prima la rete, poi la copia. GitHub non passa di qui.
-const PREFISSO = "pingpong-app-", CACHE = `${PREFISSO}v9`;
-const FILE = ["./", "css/app.css", "js/app.js", "js/calc.js", "js/repo.js", "js/disegni.js", "manifest.webmanifest", "icons/icon-192.png",
+const PREFISSO = "pingpong-app-", CACHE = `${PREFISSO}v10`;
+const FILE = ["./", "css/app.css", "js/app.js", "js/calc.js", "js/repo.js", "js/disegni.js", "manifest.webmanifest", "icons/fiche-192.png",
   "fonts/archivo-latin.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 // sullo stesso dominio ci sono altre app, con le loro copie: si tocca solo il proprio prefisso
