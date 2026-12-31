@@ -133,3 +133,7 @@ test("BankBet riceve singole e multiple già compilate", () => {
   assert.deepEqual([leggi(due).note, leggi(due).stake], [undefined, "2.50"]);
   assert.match(leggi({ ...due, quota: 1.7, vinta: true }).note, /1,70.*vinta/);
 });
+
+test("guadagno puntando 1 € su ogni segnale", () => {
+  assert.deepEqual([{ n: 20, roi: 0.0828 }, { n: 2, roi: -0.1665 }, { n: 3361, roi: -0.0366 }, { n: 40000, roi: 0.05 }].map(C.guadagno), ["+1,66 €", "−0,33 €", "−123 €", "+2.000 €"]);
+});

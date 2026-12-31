@@ -72,6 +72,12 @@ function statoVecchio() {
   return `<div class="avviso"><strong>Consigli sospesi.</strong> Le ultime quote sono di ${min < 120 ? `${min} minuti` : `${Math.round(min / 60)} ore`} fa e potrebbero essere cambiate. Tornano da soli quando la VM ricomincia a raccogliere.</div>`;
 }
 
+// Sul telefono la scheda sta in un'altra pagina: sotto ogni partita ci sono i numeri principali e la porta per aprirla.
+function cifre(c, k) {
+  const v = (f) => (f.giocate ? C.perc(f.vinte / f.giocate) : "–"), b = c.scontri;
+  return `<tr class="cifre" data-riga="${esc(k)}"><td colspan="4"><a href="#partita/${encodeURIComponent(k)}" aria-label="Statistiche di ${esc(c.gioca)} contro ${esc(c.contro)}"><span>Vinte in 30 giorni<b>${v(c.forma)} e ${v(c.forma_contro)}</b></span><span>Scontri<b>${b.giocati ? `${b.vinti}-${b.giocati - b.vinti}` : "nessuno"}</b></span><strong>Statistiche${freccia("m6 4 5 5-5 5")}</strong></a></td></tr>`;
+}
+
 function vistaOggi() {
   if (s.doc.v !== 2) return vecchiaVersione();
   const d = dati();
@@ -88,7 +94,7 @@ function vistaOggi() {
     const k = chiave(c), qui = larga.matches && c === scelto, segni = [c.in_forma && "in forma", C.riposato(c) && "più riposato"].filter(Boolean).join(", ");
     return `<tr data-riga="${esc(k)}"${qui ? ' class="scelta"' : ""}><td class="o">${ore(c.inizio)}${giorno(c.inizio) === giorno(adesso()) ? "" : `<br>${giorno(c.inizio)}`}</td>
 <th scope="row" class="g"><a href="#partita/${encodeURIComponent(k)}" data-apri="${esc(k)}"${qui ? ' aria-current="true"' : ""}><b>${esc(c.gioca)}${posto(c.pos)}</b><span>contro ${esc(breve(c.contro, c.gioca))}${posto(c.pos_contro)}</span><span class="gara">${LEGHE[s.lega]}${segni ? `, <em>${segni}</em>` : ""}</span></a></th>
-<td class="p"><div><span class="quota">quota<b>${C.quota(c.quota)}</b></span>${racchetta(38, "rosso", C.perc(c.p), 74)}</div></td><td class="b"><label><input type="checkbox" data-gamba="${esc(k)}" aria-label="${esc(c.gioca)} in bolletta"${g.includes(c) ? " checked" : ""}></label></td></tr>`;
+<td class="p"><div><span class="quota">quota<b>${C.quota(c.quota)}</b></span>${racchetta(38, "rosso", C.perc(c.p), 74)}</div></td><td class="b"><label><input type="checkbox" data-gamba="${esc(k)}" aria-label="${esc(c.gioca)} in bolletta"${g.includes(c) ? " checked" : ""}></label></td></tr>${larga.matches ? "" : cifre(c, k)}`;
   }).join("");
   const bottone = (id, t) => `<button data-ordine="${id}" aria-pressed="${s.ordine === id}">${t}</button>`;
   return `<div class="due">${larga.matches ? "" : alto(titolo, quoteDelle()) + campionati()}${vistaBolletta(g)}<section class="elenco" aria-label="Consigli"><div class="cima">${larga.matches ? campionati() : ""}<div class="titolo">${larga.matches ? `<h1>${titolo}</h1>` : "<h2>Partite</h2>"}<div class="ordina" role="group" aria-label="Ordina">${bottone("ora", "Per orario")}${bottone("prob", "Più solidi")}</div></div>${avvisoProva()}</div>
@@ -148,10 +154,25 @@ function scheda(c, ff) {
 <section><h2>Scontri diretti</h2>${b.giocati ? `<div class="somma" role="img" aria-label="${esc(c.gioca)} ne ha vinti ${b.vinti}, ${esc(c.contro)} ${persi}"><b class="largo">${b.vinti}</b><span class="asta"><i style="width:${(b.vinti / b.giocati) * 100}%"></i></span><b class="largo">${persi}</b></div><ul class="set" aria-label="Ultimi scontri, in set">${ultimi}</ul>` : '<p class="muto">Non si sono mai incontrati nei dati raccolti.</p>'}</section></div></div></article>`;
 }
 
+const freccia = (d) => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+
 function vistaPartita(k) {
   if (s.doc.v !== 2) return vecchiaVersione();
-  const d = dati(), c = C.giocabili(d, adesso()).find((x) => chiave(x) === k);
-  return `<div class="pila stretta"><a class="indietro" href="#oggi"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4 6 9l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Oggi</a>${c ? scheda(c, C.fasce(d)) : "<p>Questo consiglio non è più valido: la partita è iniziata oppure la quota è cambiata.</p>"}</div>`;
+  const d = dati(), lista = C.giocabili(d, adesso()), fila = s.ordine === "prob" ? C.solidi(lista) : lista, i = fila.findIndex((x) => chiave(x) === k), c = fila[i], g = gambe(lista);
+  const passo = (x, nome, segno) => (x ? `<a href="#partita/${encodeURIComponent(chiave(x))}" aria-label="${nome}: ${esc(x.gioca)}">${freccia(segno)}</a>` : `<span class="fine">${freccia(segno)}</span>`);
+  const { p, quota } = C.bolletta(g);
+  return `<div class="pila stretta"><div class="indietro"><a href="#oggi">${freccia("M11 4 6 9l5 5")}Oggi</a>${c ? `<span class="passi">${passo(fila[i - 1], "Partita precedente", "M11 4 6 9l5 5")}${i + 1} di ${fila.length}${passo(fila[i + 1], "Partita successiva", "m7 4 5 5-5 5")}</span>` : ""}</div>${c ? scheda(c, C.fasce(d)) : "<p>Questo consiglio non è più valido: la partita è iniziata oppure la quota è cambiata.</p>"}</div>${g.length ? `<a class="barra" href="#oggi"><b>Bolletta</b><span>${g.length} ${g.length === 1 ? "partita" : "partite"}, ${C.perc(p)}, quota ${C.quota(quota)}</span><b>Vedi</b></a>` : ""}`;
+}
+
+// Quanto rende puntare 1 € su ogni segnale uscito, vinto o perso, senza scegliere.
+function tuttiSegnali(nu, st) {
+  const titolo = "<h2>1 € su ogni segnale</h2>";
+  const prima = st.n ? `<p class="piccolo muto">Con la stessa regola sui dati passati, dal ${fmt({ day: "numeric", month: "long" }).format(st.dal * 1000)}: ${C.migliaia(st.n)} segnali, ${C.guadagno(st)} (${C.segno(st.roi)}).</p>` : "";
+  if (!nu.n) return `<section class="carta">${titolo}<p class="muto">Nessun segnale concluso, per ora.</p>${prima}</section>`;
+  const vinti = Math.round(nu.n * nu.riusciti), dato = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`;
+  return `<section class="carta segnali">${titolo}<p class="resa"><b class="largo">${C.guadagno(nu)}</b><span>${nu.roi < 0 ? "persi" : "guadagnati"} finora, resa ${C.segno(nu.roi)}</span></p>
+<dl>${dato("Segnali conclusi", C.migliaia(nu.n))}${dato("Vinti", C.migliaia(vinti))}${dato("Persi", C.migliaia(nu.n - vinti))}${dato("Puntati", `${C.migliaia(nu.n)} €`)}</dl>
+<p class="piccolo muto">Conta ogni consiglio mostrato qui dal 31 dicembre 2026, giocato da solo alla sua ultima quota.${nu.n < 1000 ? ` ${nu.n === 1 ? "Un segnale è poco" : `${C.migliaia(nu.n)} segnali sono pochi`}: il risultato dipende ancora molto dalla fortuna.` : ""}</p>${prima}</section>`;
 }
 
 function vistaRendimento() {
@@ -159,17 +180,18 @@ function vistaRendimento() {
   const d = dati();
   if (!d) return senzaLega();
   const mio = s.registro.filter((g) => C.legaDi(g) === s.lega), ff = C.fasce(d), t = C.totale(ff), st = d.storico, nu = d.nuovo, b = C.bilancio(mio), mie = mio.filter((g) => !g.tolta).sort((x, y) => y.inizio - x.inizio);
-  const prove = (x) => `<table><thead><tr><th scope="col">Giocando</th><th scope="col">Riusciti</th><th scope="col">Quota</th><th scope="col">Resa</th></tr></thead><tbody>${[["Bollette da 2", x.bollette?.[2]], ["Bollette da 3", x.bollette?.[3]], ["Singole", x], ["Singole in forma", x.in_forma], ["Bollette da 2 su Telegram", x.inviate?.[2]], ["Bollette da 3 su Telegram", x.inviate?.[3]]].filter(([, m]) => m?.n).map(([n, m]) => `<tr><th scope="row">${n}<br><span class="muto">${C.migliaia(m.n)}${m.roi_min == null ? "" : `, resa fra ${C.segno(m.roi_min)} e ${C.segno(m.roi_max)}`}</span></th><td>${C.perc(m.riusciti)}</td><td>${C.quota(m.quota)}</td><td>${C.segno(m.roi)}</td></tr>`).join("")}</tbody></table>`;
+  const prove = (x) => `<table><thead><tr><th scope="col">Giocando</th><th scope="col">Riusciti</th><th scope="col">Quota</th><th scope="col">Con 1 €</th></tr></thead><tbody>${[["Bollette da 2", x.bollette?.[2]], ["Bollette da 3", x.bollette?.[3]], ["Singole", x], ["Singole in forma", x.in_forma], ["Bollette da 2 su Telegram", x.inviate?.[2]], ["Bollette da 3 su Telegram", x.inviate?.[3]]].filter(([, m]) => m?.n).map(([n, m]) => `<tr><th scope="row">${n}<br><span class="muto">${C.migliaia(m.n)}${m.roi_min == null ? "" : `, resa fra ${C.segno(m.roi_min)} e ${C.segno(m.roi_max)}`}</span></th><td>${C.perc(m.riusciti)}</td><td>${C.quota(m.quota)}</td><td>${C.guadagno(m)}<span class="sotto">${C.segno(m.roi)}</span></td></tr>`).join("")}</tbody></table>`;
   const riga = (n, nota, v) => `<div class="riga"><div><strong>${n}</strong><div class="muto">${nota}</div></div><strong class="n">${v}</strong></div>`;
   const fascia = (f) => (f.da === 0 ? `Fino a ${C.perc(f.a)}` : f.a === 1 ? `Oltre ${C.perc(f.da)}` : `${Math.round(f.da * 100)}-${C.perc(f.a)}`);
   const cella = (f, n) => `<tr><th scope="row">${n}</th><td>${C.perc(f.previsto)}</td><td>${C.perc(f.riusciti)}</td><td>${C.migliaia(f.n)}</td></tr>`;
   const avanti = Math.min(nu.partite / 1000, 1) * 100;
-  const rec = d.recenti.map((r) => `<tr><th scope="row">${quando(r.inizio)}<br><strong>${esc(r.gioca)}</strong></th><td>${C.perc(r.p)}</td><td>${C.quota(r.quota)}</td><td>${esito(r.vinta)}</td></tr>`).join("");
+  const rec = d.recenti.map((r) => `<tr><th scope="row">${quando(r.inizio)}<br><strong>${esc(r.gioca)}</strong></th><td>${C.perc(r.p)}</td><td>${C.quota(r.quota)}</td><td>${esito(r.vinta)}<span class="sotto">${C.euro(r.vinta ? r.quota - 1 : -1).replace(/^(?!−)/, "+")}</span></td></tr>`).join("");
   const spedite = (d.bollette ?? []).map((b) => `<tr><th scope="row">${b.giorno.slice(8)}/${b.giorno.slice(5, 7)}, da ${b.n}<br>${b.gambe.map((l) => `<strong>${esc(cognome(l.gioca))}</strong>${l.vinta == null ? "" : l.vinta ? " vinta" : " persa"}`).join("<br>")}</th><td>${C.perc(b.p)}</td><td>${C.quota(b.quota)}</td><td>${esito(b.vinta)}</td></tr>`).join("");
   return `<div class="pila">${alto("Rendimento", `Consigli e bollette di ${LEGHE[s.lega]}${prova() ? ", solo di prova" : ""}`)}${campionati()}<div class="colonne"><div class="pila">
+${tuttiSegnali(nu, st)}
 <section class="carta"><h2>Il tuo registro ${LEGHE[s.lega]}</h2>${b.chiuse ? riga(`Vinte ${b.vinte} su ${b.chiuse}`, `${b.segnate - b.chiuse} in attesa. Come se puntassi sempre la stessa cifra`, C.segno(b.roi)) + (b.puntati ? riga("Con le tue puntate", `${C.euro(b.puntati)} puntati`, `${b.guadagno > 0 ? "+" : ""}${C.euro(b.guadagno)}`) : "") : `<p class="muto">${b.segnate ? `${b.segnate} in attesa del risultato.` : "Segna una bolletta per seguirla qui."}</p>`}${s.erroreRegistro ? `<p class="avviso">${esc(s.erroreRegistro)}</p>` : ""}</section>
 ${mie.length ? `<section class="pila stretta"><table><thead><tr><th scope="col">Le tue giocate</th><th scope="col">Quota</th><th scope="col">Puntata</th><th scope="col">Esito</th></tr></thead><tbody>${mie.slice(0, 50).map((g) => `<tr><th scope="row">${quando(g.inizio)}<br>${g.gambe ? g.gambe.map((l) => `<strong>${esc(cognome(l.gioca))}</strong>${l.vinta == null ? "" : l.vinta ? " vinta" : " persa"}`).join("<br>") : `<strong>${esc(g.gioca)}</strong>`}<br><button class="link" data-togli="${esc(chiave(g))}" aria-label="Togli ${esc(g.gioca)}">Togli</button>${g.puntata && C.legaDi(g) === C.SETKA ? ` <button class="link" data-rinvia="${esc(chiave(g))}" aria-label="${g.inviata ? "Invia di nuovo" : "Invia"} ${esc(g.gioca)} a BankBet">${g.inviata ? "Invia di nuovo" : "Invia a BankBet"}</button>` : ""}</th><td>${C.quota(g.quota)}</td><td>${g.puntata ? C.euro(g.puntata) : "prova"}</td><td>${esito(g.vinta)}</td></tr>`).join("")}</tbody></table>${mie.length > 50 ? '<p class="piccolo muto">Qui le ultime 50. Il rendimento le conta tutte.</p>' : ""}</section>` : ""}
-${rec ? `<section class="pila stretta"><h2>Ultimi consigli conclusi</h2><table><thead><tr><th scope="col">Gioca</th><th scope="col">Previsto</th><th scope="col">Quota</th><th scope="col">Esito</th></tr></thead><tbody>${rec}</tbody></table><p class="piccolo muto">Quota e percentuale sono le ultime mostrate prima della partita. Non cambiano se cambi le soglie.</p></section>` : ""}
+${rec ? `<section class="pila stretta"><h2>Ultimi consigli conclusi</h2><table><thead><tr><th scope="col">Gioca</th><th scope="col">Previsto</th><th scope="col">Quota</th><th scope="col">Esito</th></tr></thead><tbody>${rec}</tbody></table><p class="piccolo muto">Sotto l'esito c'è quanto rende 1 €. Quota e percentuale sono le ultime mostrate prima della partita. Non cambiano se cambi le soglie.</p></section>` : ""}
 ${spedite ? `<section class="pila stretta"><h2>Bollette mandate su Telegram</h2><table><thead><tr><th scope="col">Bolletta</th><th scope="col">Previsto</th><th scope="col">Quota</th><th scope="col">Esito</th></tr></thead><tbody>${spedite}</tbody></table></section>` : ""}</div><div class="pila">
 <section class="carta pila stretta"><h2>Verifica con quote prima della partita</h2><div><strong class="n">${C.migliaia(nu.partite)}</strong> di circa 1.000 partite</div><div class="asta"><i style="width:${avanti}%"></i></div>
 ${nu.n ? prove(nu) : '<p class="muto">I primi risultati arrivano poche ore dopo i primi consigli.</p>'}</section>
@@ -367,6 +389,7 @@ document.addEventListener("click", (e) => {
   } else if ((b = el("[data-gamba]"))) { const k = b.dataset.gamba, tipo = b.tagName; cambiaGamba(k); disegna(); document.querySelector(`${tipo}[data-gamba="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   } else if (el(".b")) return;      // il bordo attorno alla casella non apre la partita
   else if ((b = el("[data-riga]")) && larga.matches) { e.preventDefault(); scegli(b.dataset.riga);
+  } else if (b && !el("a")) { location.hash = `#partita/${encodeURIComponent(b.dataset.riga)}`;
   } else if ((b = el("[data-segna]"))) {
     const g = gambe(C.giocabili(dati(), adesso())), k = `${idBolletta(g)}-b`;
     if (!g.length) return disegna();
