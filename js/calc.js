@@ -2,6 +2,12 @@
 export const VECCHIE = 50 * 60;      // oltre, le quote non sono più affidabili e i consigli si nascondono
 export const POCHI = 30;             // sotto, la percentuale reale non si mostra
 
+export const SETKA = "setka_cup", LIGA = "liga_pro";
+
+// I dati di un solo campionato. La Setka Cup è in cima al documento, la Liga Pro ha la sua sezione; null se la VM non la pubblica ancora.
+export const campionato = (doc, lega) => (lega === SETKA || !doc ? doc : doc[lega] ? { ...doc, bollette: [], ...doc[lega] } : null);
+export const legaDi = (giocata) => giocata.lega ?? SETKA;      // le prime giocate erano tutte di Setka Cup
+
 export const perc = (x) => `${Math.round(x * 100)}%`;
 export const segno = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1).replace(".", ",")}%`;
 export const quota = (x) => x.toFixed(2).replace(".", ",");

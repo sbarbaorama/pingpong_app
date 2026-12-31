@@ -25,6 +25,7 @@ main{padding:0 14px 24px;max-width:720px;margin:0 auto}
 .carta{background:var(--carta);padding:16px;display:flex;flex-direction:column;gap:12px}
 .avviso{background:var(--avviso);color:var(--avviso-ink);padding:10px 12px;font-size:14px}.bene{background:var(--nero);color:#fff;padding:12px 14px}.errore{margin:0 -14px}
 .ordina{display:flex}.ordina button{min-height:44px;padding:0 12px;border:2px solid var(--ink);background:none;font-weight:600;font-size:14px;white-space:nowrap}.ordina button+button{border-left:0}.ordina button[aria-pressed=true]{background:var(--ink);color:var(--carta)}
+.leghe{align-self:stretch}.due>.leghe{margin:14px 0}.leghe button{flex:1}.leghe small{margin-left:6px;font-size:12px;font-weight:400}
 .ordina button:not([aria-pressed=true]):hover,.secondario:hover{background:var(--tasto)}
 table{width:100%;border-collapse:collapse;background:var(--carta);font-size:14px}
 th,td{padding:10px 8px;border-top:1px solid var(--linea);text-align:right;font-weight:400}td{font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:14px}th:last-child,td:last-child{padding-right:14px}thead th{border:0;font-weight:600;color:var(--muto);font-size:13px}
