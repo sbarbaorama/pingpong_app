@@ -119,8 +119,16 @@ const serie = (u) => (u ? `<span class="serie" role="img" aria-label="${[...u].m
 
 function fa(t) {
   if (!t) return "–";
-  const h = (adesso() - t) / 3600;
-  return h < 1 ? "meno di 1 ora fa" : h < 48 ? `${Math.round(h)} ${Math.round(h) === 1 ? "ora" : "ore"} fa` : `${Math.round(h / 24)} giorni fa`;
+  const h = (adesso() - t) / 3600, m = Math.max(1, Math.round(h * 60));
+  return m < 60 ? `${m} min fa` : h < 48 ? `${Math.round(h)} ${Math.round(h) === 1 ? "ora" : "ore"} fa` : `${Math.round(h / 24)} giorni fa`;
+}
+
+// Risultato, avversario, da quanto è finita e punti set per set. Senza l'ora di fine vale quella di inizio.
+function ultimaGara(f) {
+  const g = f.gara;
+  if (!g) return fa(f.ultima);
+  const [io, lui] = g.set;
+  return `${io > lui ? "Vinta" : "Persa"} ${io}-${lui}<span class="sotto">${g.fine ? "" : "iniziata "}${fa(g.fine ?? g.inizio)}, ${io > lui ? "su" : "contro"} ${esc(breve(g.contro, ""))}</span><span class="sotto">${g.punti.map((x) => `<span class="set1">${x.join("-")}</span>`).join(" ")}</span>`;
 }
 
 function scheda(c, ff) {
@@ -136,7 +144,7 @@ function scheda(c, ff) {
 <p class="gara">${LEGHE[s.lega]}${prova() ? ", di prova" : ""}, ore ${quando(c.inizio)}</p><header class="duello"><div class="meta">${nome(c.gioca, "h1")}<p>da giocare</p>${rango(c.gioca, c.pos, c.ittf)}<p class="q">quota <b>${C.quota(c.quota)}</b></p>${racchetta(200, "rosso", C.perc(c.p))}</div><div class="meta nera">${nome(c.contro, "p")}<p>avversario</p>${rango(c.contro, c.pos_contro, c.ittf_contro)}<p class="q">quota <b>${C.quota(c.quota_contro)}</b></p>${racchetta(200, "gomma", C.perc(1 - c.p))}</div>${pallina(48)}</header>
 <section class="decidi"><dl>${misura("Previsto dal modello", c.p, "modello")}${misura("Consigli simili riusciti", f?.riusciti)}${misura(`Serve a quota ${C.quota(c.quota)}`, serve, "serve")}</dl>
 <div class="giudizio"><p>${giudizio}</p><button class="secondario" data-gamba="${esc(k)}">${dentro ? "Togli dalla bolletta" : "Aggiungi alla bolletta"}</button></div></section>
-<div class="storia"><section><h2>Stato di forma</h2><table class="faccia"><tbody>${confronto("Vinte in 30 giorni", forma(c.forma), forma(c.forma_contro))}${confronto("Ultime partite<span>la più recente a sinistra</span>", serie(c.forma.ultime), serie(c.forma_contro.ultime))}${confronto("Partite in 24 ore", c.forma.oggi, c.forma_contro.oggi)}${confronto("Ultima partita", fa(c.forma.ultima), fa(c.forma_contro.ultima))}</tbody></table></section>
+<div class="storia"><section><h2>Stato di forma</h2><table class="faccia"><tbody>${confronto("Vinte in 30 giorni", forma(c.forma), forma(c.forma_contro))}${confronto("Ultime partite<span>la più recente a sinistra</span>", serie(c.forma.ultime), serie(c.forma_contro.ultime))}${confronto("Partite in 24 ore", c.forma.oggi, c.forma_contro.oggi)}${confronto("Ultima partita<span>punti di ogni set</span>", ultimaGara(c.forma), ultimaGara(c.forma_contro))}</tbody></table></section>
 <section><h2>Scontri diretti</h2>${b.giocati ? `<div class="somma" role="img" aria-label="${esc(c.gioca)} ne ha vinti ${b.vinti}, ${esc(c.contro)} ${persi}"><b class="largo">${b.vinti}</b><span class="asta"><i style="width:${(b.vinti / b.giocati) * 100}%"></i></span><b class="largo">${persi}</b></div><ul class="set" aria-label="Ultimi scontri, in set">${ultimi}</ul>` : '<p class="muto">Non si sono mai incontrati nei dati raccolti.</p>'}</section></div></div></article>`;
 }
 
