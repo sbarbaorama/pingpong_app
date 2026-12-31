@@ -12,7 +12,8 @@ h1,h2,p{margin:0}h1,h2,.nome,.largo,.n,.esce b,.dato,.testa strong{font-stretch:
 a{color:inherit}button,input{font:inherit;color:inherit;border-radius:0}button{cursor:pointer}svg{display:block;flex:none}svg text{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:-.03em;fill:#fff}
 :focus-visible{outline:3px solid var(--rosso-t);outline-offset:2px}.testa :focus-visible,.bolletta :focus-visible,.scelta :focus-visible{outline-color:#fff}main:focus{outline:0}::selection{background:var(--rosso);color:#fff}
 .muto{color:var(--muto)}.piccolo{font-size:13px}
-.testa{display:none}
+/* il menu sta dentro .testa: sul telefono si nascondono solo nome e orario, mai tutta la testata */
+@media (max-width:999.98px){.testa strong,#ora{display:none}}
 nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;background:var(--carta);border-top:2px solid var(--nero);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;min-height:62px;display:grid;place-items:center;text-decoration:none;font-weight:700;font-size:14px}nav a[aria-current]{background:var(--nero);color:#fff}
 main{padding:0 14px 24px;max-width:720px;margin:0 auto}
