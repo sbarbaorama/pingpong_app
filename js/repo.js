@@ -18,6 +18,7 @@ async function scarica(file, token, accept, estrai, fetchImpl) {
 }
 
 export const leggi = (token, f = fetch) => scarica("consigli.json", token, "application/vnd.github.raw+json", (d) => d, f);
+export const leggiClassifica = (token, f = fetch) => scarica("classifica.json", token, "application/vnd.github.raw+json", (d) => d, f);
 
 const daBase64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 const inBase64 = (t) => btoa(Array.from(new TextEncoder().encode(t), (b) => String.fromCharCode(b)).join(""));

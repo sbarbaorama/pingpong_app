@@ -1,5 +1,5 @@
 import * as C from "./calc.js";
-import { leggi, sincronizza, dimentica, spiega } from "./repo.js";
+import { leggi, leggiClassifica, sincronizza, dimentica, spiega } from "./repo.js";
 import { racchetta, pallina } from "./disegni.js";
 
 const $ = (id) => document.getElementById(id);
@@ -8,7 +8,7 @@ const memoria = {
   get: (k, alt) => { try { return JSON.parse(localStorage.getItem(`pingpong-${k}`)) ?? alt; } catch { return alt; } },
   set: (k, v) => { try { localStorage.setItem(`pingpong-${k}`, JSON.stringify(v)); return true; } catch { return false; } },
 };
-const s = { doc: memoria.get("dati", null), errore: null, erroreRegistro: null, puntata: memoria.get("puntata", null), ordine: memoria.get("ordine", "ora"), scelto: null, quante: memoria.get("quante", 2), gambe: [], quotaMia: null, registro: memoria.get("registro", []) };
+const s = { doc: memoria.get("dati", null), classifica: memoria.get("classifica", null), erroreClassifica: null, quale: "nostra", cerca: "", errore: null, erroreRegistro: null, puntata: memoria.get("puntata", null), ordine: memoria.get("ordine", "ora"), scelto: null, quante: memoria.get("quante", 2), gambe: [], quotaMia: null, registro: memoria.get("registro", []) };
 const larga = matchMedia("(min-width:1000px)");
 const adesso = () => Math.floor(Date.now() / 1000);
 const token = () => memoria.get("token", "");
@@ -25,6 +25,9 @@ const breve = (n, altro) => { const c = n.split(" ").slice(1).join(" "); return 
 // La fascia illustrata: sul telefono c'è in ogni pagina, sul computer dove non ci sono la lista e la scheda.
 const alto = (titolo, nota = "") => `<header class="alto"><h1>${titolo}</h1>${nota ? `<p>${nota}</p>` : ""}${racchetta(132, larga.matches ? "rosso" : "nero")}${pallina(34)}</header>`;
 const quoteDelle = () => `Quote delle ${quando(s.doc.quote_ts)}`;
+const versoGiocatore = (n) => `#giocatore/${encodeURIComponent(n)}`;
+const posto = (p) => (p ? `<i class="posto">${p}°</i>` : "");
+const mondiale = (m) => (m ? `<span class="mondo">ITTF ${m.pos}° (${esc(m.paese)})</span>` : "");
 const esito = (v) => (v == null ? "in attesa" : `<span class="esito${v ? " v" : ""}">${v ? "Vinta" : "Persa"}</span>`);
 
 const chiave = (c) => `${c.id}-${c.lato}`;
@@ -65,7 +68,7 @@ function vistaOggi() {
   const righe = ordinati.map((c) => {
     const k = chiave(c), qui = larga.matches && c === scelto, segni = [c.in_forma && "in forma", C.riposato(c) && "più riposato"].filter(Boolean).join(", ");
     return `<tr data-riga="${esc(k)}"${qui ? ' class="scelta"' : ""}><td class="o">${ore(c.inizio)}${giorno(c.inizio) === giorno(adesso()) ? "" : `<br>${giorno(c.inizio)}`}</td>
-<th scope="row" class="g"><a href="#partita/${encodeURIComponent(k)}" data-apri="${esc(k)}"${qui ? ' aria-current="true"' : ""}><b>${esc(c.gioca)}</b><span>contro ${esc(breve(c.contro, c.gioca))}</span>${segni ? `<em>${segni[0].toUpperCase()}${segni.slice(1)}</em>` : ""}</a></th>
+<th scope="row" class="g"><a href="#partita/${encodeURIComponent(k)}" data-apri="${esc(k)}"${qui ? ' aria-current="true"' : ""}><b>${esc(c.gioca)}${posto(c.pos)}</b><span>contro ${esc(breve(c.contro, c.gioca))}${posto(c.pos_contro)}</span>${segni ? `<em>${segni[0].toUpperCase()}${segni.slice(1)}</em>` : ""}</a></th>
 <td class="p"><div><span class="quota">quota<b>${C.quota(c.quota)}</b></span>${racchetta(38, "rosso", C.perc(c.p), 74)}</div></td><td class="b"><label><input type="checkbox" data-gamba="${esc(k)}" aria-label="${esc(c.gioca)} in bolletta"${g.includes(c) ? " checked" : ""}></label></td></tr>`;
   }).join("");
   const bottone = (id, t) => `<button data-ordine="${id}" aria-pressed="${s.ordine === id}">${t}</button>`;
@@ -108,9 +111,10 @@ function scheda(c, ff) {
   const persi = b.giocati - b.vinti;
   const ultimi = b.ultimi.map(([t, io, lui]) => `<li${io > lui ? ' class="v"' : ""}><b>${io}-${lui}</b>${giorno(t)}</li>`).join("");
   // il nome si stringe quanto serve perché la parola più lunga stia accanto alla racchetta
+  const rango = (n, p, m) => (p ? `<p><a href="${versoGiocatore(n)}">${p}° in classifica</a>${m ? `<br>${mondiale(m)}` : ""}</p>` : m ? `<p>${mondiale(m)}</p>` : "");
   const nome = (n, tag) => `<${tag} class="nome" style="--l:${Math.max(6, ...n.split(" ").map((x) => x.length))}">${esc(n)}</${tag}>`;
   return `<article class="scheda" aria-label="Partita scelta"><div class="scorre" data-scorre="${esc(k)}">
-<header class="duello"><div class="meta">${nome(c.gioca, "h1")}<p>da giocare, ore ${quando(c.inizio)}</p><p class="q">quota <b>${C.quota(c.quota)}</b></p>${racchetta(200, "rosso", C.perc(c.p))}</div><div class="meta nera">${nome(c.contro, "p")}<p>avversario</p><p class="q">quota <b>${C.quota(c.quota_contro)}</b></p>${racchetta(200, "gomma", C.perc(1 - c.p))}</div>${pallina(48)}</header>
+<header class="duello"><div class="meta">${nome(c.gioca, "h1")}<p>da giocare, ore ${quando(c.inizio)}</p>${rango(c.gioca, c.pos, c.ittf)}<p class="q">quota <b>${C.quota(c.quota)}</b></p>${racchetta(200, "rosso", C.perc(c.p))}</div><div class="meta nera">${nome(c.contro, "p")}<p>avversario</p>${rango(c.contro, c.pos_contro, c.ittf_contro)}<p class="q">quota <b>${C.quota(c.quota_contro)}</b></p>${racchetta(200, "gomma", C.perc(1 - c.p))}</div>${pallina(48)}</header>
 <section class="decidi"><dl>${misura("Previsto dal modello", c.p, "modello")}${misura("Consigli simili riusciti", f?.riusciti)}${misura(`Serve a quota ${C.quota(c.quota)}`, serve, "serve")}</dl>
 <div class="giudizio"><p>${giudizio}</p><button class="secondario" data-gamba="${esc(k)}">${dentro ? "Togli dalla bolletta" : "Aggiungi alla bolletta"}</button></div></section>
 <div class="storia"><section><h2>Stato di forma</h2><table class="faccia"><tbody>${confronto("Vinte in 30 giorni", forma(c.forma), forma(c.forma_contro))}${confronto("Ultime partite<span>la più recente a sinistra</span>", serie(c.forma.ultime), serie(c.forma_contro.ultime))}${confronto("Partite in 24 ore", c.forma.oggi, c.forma_contro.oggi)}${confronto("Ultima partita", fa(c.forma.ultima), fa(c.forma_contro.ultima))}</tbody></table></section>
@@ -144,6 +148,50 @@ ${t ? `<section class="pila stretta"><h2>Le percentuali si avverano?</h2><table>
 ${st.n ? `<section class="pila stretta"><h2>Dati passati, dal ${fmt({ day: "numeric", month: "long" }).format(st.dal * 1000)}</h2>${prove(st)}<p class="piccolo muto">La bolletta è quella con i primi consigli di ogni 3 ore. Queste quote sono state scaricate quasi tutte dopo le partite: contano meno di quelle nuove. La resa fra due valori ha un margine del 90%.</p></section>` : ""}</div></div></div>`;
 }
 
+const variazione = (g) => {
+  const d = g.prima ? g.prima - g.pos : null;
+  return d == null ? '<span class="var">nuovo</span>' : d === 0 ? '<span class="var" aria-label="stabile">=</span>' : `<span class="var ${d > 0 ? "su" : ""}" aria-label="${d > 0 ? "salito" : "sceso"} di ${Math.abs(d)}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)}</span>`;
+};
+
+function senzaClassifica() {
+  if (s.erroreClassifica?.status === 404) return '<p>La calcola la VM, che va aggiornata. Collegati e lancia:</p><pre>cd ~/pingpong && bash deploy/aggiorna.sh</pre><p>Compare qui da sola entro pochi minuti.</p>';
+  return s.erroreClassifica ? `<p class="avviso">${esc(spiega(s.erroreClassifica))}</p>` : "<p>Carico la classifica…</p>";
+}
+
+function righeClassifica() {
+  const c = s.classifica, nostra = s.quale === "nostra", vuota = `<tr><th scope="row" colspan="4">Nessun giocatore con questo nome.</th></tr>`;
+  if (nostra) return c.giocatori.filter((g) => C.corrisponde(g.nome, s.cerca)).map((g) => `<tr><td class="pos">${g.pos}</td><th scope="row"><a href="${versoGiocatore(g.nome)}">${esc(g.nome)}</a>${mondiale(g.ittf)}</th><td>${variazione(g)}</td><td>${C.migliaia(g.punti)}<span class="sotto">${g.vinte} su ${g.giocate}</span></td></tr>`).join("") || vuota;
+  const nostri = new Map(c.giocatori.filter((g) => g.ittf).map((g) => [g.ittf.pos, g]));
+  return c.ittf.lista.filter(([, n]) => C.corrisponde(n, s.cerca)).map(([p, n, paese, punti]) => { const g = nostri.get(p); return `<tr${g ? ' class="nostro"' : ""}><td class="pos">${p}</td><th scope="row">${g ? `<a href="${versoGiocatore(g.nome)}">${esc(n)}</a><span class="mondo">${g.pos}° in Setka Cup</span>` : esc(n)}</th><td>${esc(paese)}</td><td>${C.migliaia(punti)}</td></tr>`; }).join("") || vuota;
+}
+
+function vistaClassifica() {
+  const c = s.classifica;
+  if (!c) return `<div class="pila">${alto("Classifica")}${senzaClassifica()}</div>`;
+  if (!c.ittf) s.quale = "nostra";
+  const nostra = s.quale === "nostra", trovati = c.giocatori.filter((g) => g.ittf).length;
+  const scelta = (id, t) => `<button data-quale="${id}" aria-pressed="${s.quale === id}">${t}</button>`;
+  const spiega = nostra ? `Calcolata dai risultati raccolti fino alle ${quando(c.fino)}. Vincere contro un avversario forte vale di più, e contano anche i punti di ogni set. Ci sono i ${c.giocatori.length} giocatori con almeno 20 partite e una negli ultimi 30 giorni. La freccia dice i posti presi o persi in una settimana; sotto i punti ci sono le vittorie degli ultimi 30 giorni.`
+    : `Classifica mondiale maschile della federazione internazionale, primi ${C.migliaia(c.ittf.lista.at(-1)[0])}, letta da <a href="${esc(c.ittf.fonte)}" target="_blank" rel="noopener">Table Tennis Reference</a>. È quella del ${c.ittf.uscita.split("-").reverse().join("/")}. ${trovati ? `Dei nostri giocatori ce ne sono ${trovati}, in evidenza` : "Nessuno dei nostri giocatori è in questa lista"}. Li abbino solo se nome e cognome sono identici: un omonimo resta possibile.`;
+  return `<div class="pila">${alto("Classifica", nostra ? "Setka Cup, calcolata da noi" : "Mondiale ITTF, ufficiale")}
+<div class="filtri">${c.ittf ? `<div class="ordina" role="group" aria-label="Quale classifica">${scelta("nostra", "Setka Cup")}${scelta("ittf", "Mondiale ITTF")}</div>` : ""}<label for="cerca">Cerca<input id="cerca" type="search" autocomplete="off" value="${esc(s.cerca)}"></label></div>
+<p class="muto">${spiega}</p>
+<table class="graduatoria"><thead><tr><th scope="col" class="pos">Pos.</th><th scope="col">Giocatore</th><th scope="col">${nostra ? "Settimana" : "Paese"}</th><th scope="col">Punti</th></tr></thead><tbody id="graduatoria">${righeClassifica()}</tbody></table></div>`;
+}
+
+function vistaGiocatore(nome) {
+  const c = s.classifica, torna = '<a class="indietro" href="#classifica">Vai alla classifica</a>', g = c?.giocatori.find((x) => x.nome === nome);
+  if (!c) return `<div class="pila">${alto(esc(nome))}${senzaClassifica()}${torna}</div>`;
+  if (!g) return `<div class="pila">${alto(esc(nome))}<p>Non è in classifica: servono almeno 20 partite e una negli ultimi 30 giorni.</p>${torna}</div>`;
+  const posti = new Map(c.giocatori.map((x) => [x.nome, x.pos])), prossima = s.doc ? C.giocabili(s.doc, adesso()).find((x) => x.gioca === nome || x.contro === nome) : null;
+  const dato = (n, v, nota) => `<div><dt>${n}</dt><dd><b class="largo">${v}</b>${nota}</dd></div>`;
+  const gare = g.gare.map(([t, n, io, lui]) => `<tr><td>${quando(t)}</td><th scope="row">${posti.has(n) ? `<a href="${versoGiocatore(n)}">${esc(n)}</a>${posto(posti.get(n))}` : esc(n)}</th><td>${io}-${lui}</td><td>${esito(io > lui)}</td></tr>`).join("");
+  return `<div class="pila">${alto(esc(nome), g.ittf ? `ITTF ${g.ittf.pos}° al mondo (${esc(g.ittf.paese)})` : "Setka Cup")}
+<dl class="dati">${dato("Posizione", `${g.pos}°`, `su ${c.giocatori.length} ${variazione(g)}`)}${dato("Punti", C.migliaia(g.punti), `in ${C.migliaia(g.partite)} partite`)}${dato("Vinte in 30 giorni", g.giocate ? C.perc(g.vinte / g.giocate) : "–", `${g.vinte} su ${g.giocate}`)}</dl>
+${prossima ? `<a class="prossima" href="#partita/${encodeURIComponent(chiave(prossima))}">${racchetta(30, prossima.gioca === nome ? "rosso" : "gomma")}<span><b>Gioca alle ${quando(prossima.inizio)}</b>contro ${esc(prossima.gioca === nome ? prossima.contro : prossima.gioca)}, ${C.perc(prossima.gioca === nome ? prossima.p : 1 - prossima.p)} previsto</span></a>` : ""}
+<section class="pila stretta"><h2>Ultime partite</h2><table class="gare"><thead><tr><th scope="col">Quando</th><th scope="col">Avversario</th><th scope="col">Set</th><th scope="col">Esito</th></tr></thead><tbody>${gare}</tbody></table><p class="piccolo muto">Risultati fino alle ${quando(c.fino)}.</p></section>${torna}</div>`;
+}
+
 function vistaRaccolta() {
   const r = s.doc.raccolta, vecchio = adesso() - s.doc.quote_ts > C.VECCHIE, prob = r.problemi;
   const riga = (n, v) => `<tr><th scope="row">${n}</th><td>${v}</td></tr>`;
@@ -162,12 +210,12 @@ function vistaImpostazioni() {
 <button class="primario" data-salva>Salva e collega</button>${c ? '<button class="secondario" data-scollega>Scollega questo dispositivo</button>' : ""}</div>`;
 }
 
-const VOCI = { oggi: "Oggi", rendimento: "Rendimento", raccolta: "Raccolta" };
+const VOCI = { oggi: "Oggi", classifica: "Classifica", rendimento: "Rendimento", raccolta: "Raccolta" };
 
 function disegna(sposta) {
   const [nome, arg] = location.hash.slice(1).split("/"), collegata = Boolean(token());
-  const vista = !collegata ? "impostazioni" : ["partita", "impostazioni", ...Object.keys(VOCI)].includes(nome) ? nome : "oggi";
-  $("nav").innerHTML = collegata ? Object.entries(VOCI).map(([k, t]) => `<a href="#${k}"${k === vista || (k === "oggi" && vista === "partita") || (k === "raccolta" && vista === "impostazioni") ? ' aria-current="page"' : ""}>${t}</a>`).join("") : "";
+  const vista = !collegata ? "impostazioni" : ["partita", "giocatore", "impostazioni", ...Object.keys(VOCI)].includes(nome) ? nome : "oggi";
+  $("nav").innerHTML = collegata ? Object.entries(VOCI).map(([k, t]) => `<a href="#${k}"${k === vista || (k === "oggi" && vista === "partita") || (k === "classifica" && vista === "giocatore") || (k === "raccolta" && vista === "impostazioni") ? ' aria-current="page"' : ""}>${t}</a>`).join("") : "";
   $("nav").hidden = !collegata;
   $("ora").textContent = collegata && s.doc ? quoteDelle() : "";
   const pos = Object.fromEntries([...document.querySelectorAll("[data-scorre]")].map((x) => [x.dataset.scorre, x.scrollTop]));
@@ -176,12 +224,27 @@ function disegna(sposta) {
   if (vista === "impostazioni") html = vistaImpostazioni();
   else if (!s.doc) html = s.errore ? `<div class="pila"><p class="avviso">${esc(s.errore)}</p><a class="indietro" href="#impostazioni">Impostazioni</a></div>` : "<p>Carico i consigli…</p>";
   else {
-    html = { oggi: vistaOggi, rendimento: vistaRendimento, raccolta: vistaRaccolta, partita: () => vistaPartita(decodeURIComponent(arg ?? "")) }[vista]();
+    html = { oggi: vistaOggi, rendimento: vistaRendimento, raccolta: vistaRaccolta, classifica: vistaClassifica, giocatore: () => vistaGiocatore(decodeURIComponent(arg ?? "")), partita: () => vistaPartita(decodeURIComponent(arg ?? "")) }[vista]();
     if (s.errore) html = `<p class="avviso errore">${esc(s.errore)} <a href="#impostazioni">Impostazioni</a></p>${html}`;
   }
   $("vista").innerHTML = html;
   for (const x of document.querySelectorAll("[data-scorre]")) x.scrollTop = pos[x.dataset.scorre] ?? 0;
   if (sposta) { scrollTo(0, 0); $("vista").focus({ preventScroll: true }); }
+}
+
+// La classifica pesa: si legge solo quando la si guarda.
+const guardaClassifica = () => /^#(classifica|giocatore)/.test(location.hash);
+async function aggiornaClassifica() {
+  const t = token();
+  if (!t || !guardaClassifica()) return;
+  try {
+    const c = await leggiClassifica(t);
+    if (token() !== t) return;
+    s.erroreClassifica = null;
+    if (c === s.classifica) return;
+    s.classifica = c; memoria.set("classifica", c);
+  } catch (e) { s.erroreClassifica = e; }
+  if (guardaClassifica()) ridisegna();
 }
 
 function salvaRegistro(r) { s.registro = r; memoria.set("registro", r); }
@@ -222,6 +285,7 @@ async function aggiorna() {
     memoria.set("dati", doc);
     salvaRegistro(C.chiudi(s.registro, doc.esiti));
   } catch (e) { s.errore = spiega(e); }
+  aggiornaClassifica();
   if (s.errore === null) await sincronizzaRegistro();
   ridisegna();
 }
@@ -239,7 +303,8 @@ function scegli(k) {
 document.addEventListener("click", (e) => {
   const el = (sel) => e.target.closest(sel);
   let b;
-  if ((b = el("[data-ordine]"))) { s.ordine = b.dataset.ordine; memoria.set("ordine", s.ordine); disegna(); document.querySelector(`[data-ordine="${s.ordine}"]`)?.focus(); }
+  if ((b = el("[data-quale]"))) { s.quale = b.dataset.quale; disegna(); document.querySelector(`[data-quale="${s.quale}"]`)?.focus(); }
+  else if ((b = el("[data-ordine]"))) { s.ordine = b.dataset.ordine; memoria.set("ordine", s.ordine); disegna(); document.querySelector(`[data-ordine="${s.ordine}"]`)?.focus(); }
   else if ((b = el("[data-quante]"))) { const n = Number(b.dataset.quante); s.gambe = !s.gambe && s.quante === n ? [] : null; s.quante = n; memoria.set("quante", s.quante); disegna(); document.querySelector(`[data-quante="${s.quante}"]`)?.focus();
   } else if ((b = el("[data-gamba]"))) { const k = b.dataset.gamba, tipo = b.tagName; cambiaGamba(k); disegna(); document.querySelector(`${tipo}[data-gamba="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   } else if (el(".b")) return;      // il bordo attorno alla casella non apre la partita
@@ -266,11 +331,11 @@ document.addEventListener("click", (e) => {
   } else if (el("[data-scollega]")) {
     // le scommesse non ancora salvate online non si buttano
     const salvate = !s.erroreRegistro && !s.errore;
-    for (const k of ["token", "dati", ...(salvate ? ["registro"] : [])]) try { localStorage.removeItem(`pingpong-${k}`); } catch { /* niente da togliere */ }
-    dimentica(); s.doc = null; s.errore = null; if (salvate) s.registro = []; disegna(true);
+    for (const k of ["token", "dati", "classifica", ...(salvate ? ["registro"] : [])]) try { localStorage.removeItem(`pingpong-${k}`); } catch { /* niente da togliere */ }
+    dimentica(); s.doc = null; s.classifica = null; s.errore = null; if (salvate) s.registro = []; disegna(true);
   }
 });
-document.addEventListener("input", (e) => { if (e.target.id === "q") s.quotaMia = { id: e.target.dataset.quota, v: C.leggiQuota(e.target.value) }; });
+document.addEventListener("input", (e) => { if (e.target.id === "cerca") { s.cerca = e.target.value.trim(); $("graduatoria").innerHTML = righeClassifica(); } if (e.target.id === "q") s.quotaMia = { id: e.target.dataset.quota, v: C.leggiQuota(e.target.value) }; });
 // Nella lista del computer le frecce passano da una partita all'altra.
 document.addEventListener("keydown", (e) => {
   const passo = { ArrowDown: 1, ArrowUp: -1 }[e.key], riga = e.target.closest?.("tr[data-riga]");
@@ -279,7 +344,7 @@ document.addEventListener("keydown", (e) => {
   const vicina = passo > 0 ? riga.nextElementSibling : riga.previousElementSibling;
   if (vicina) scegli(vicina.dataset.riga);
 });
-addEventListener("hashchange", () => disegna(true));
+addEventListener("hashchange", () => { disegna(true); aggiornaClassifica(); });
 larga.addEventListener("change", () => disegna());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
 setInterval(() => { if (!document.hidden) aggiorna(); }, 120000);

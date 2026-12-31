@@ -44,6 +44,13 @@ export const solidi = (lista) => [...lista].sort((a, b) => b.in_forma - a.in_for
 export const bolletta = (gambe) => ({ p: gambe.reduce((x, g) => x * g.p, 1), quota: Math.round(gambe.reduce((x, g) => x * g.quota, 1) * 100) / 100 });
 export const riposato = (c) => c.forma.oggi < c.forma_contro.oggi;
 
+// Cerca nei nomi senza badare a maiuscole e accenti.
+const piano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function corrisponde(nome, testo) {
+  const n = piano(nome);
+  return piano(testo).split(/\s+/).every((p) => n.includes(p));
+}
+
 // Una bolletta è persa appena perde una partita, vinta solo quando le ha vinte tutte.
 export const esitoBolletta = (gambe) => (gambe.some((x) => x.vinta === false) ? false : gambe.every((x) => x.vinta) ? true : null);
 

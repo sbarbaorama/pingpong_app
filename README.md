@@ -14,6 +14,7 @@ La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive i
 - Un favorito entra in lista con almeno il 65% previsto e quota di almeno 1,20. È «in forma» con almeno 4 vittorie nelle ultime 5, «più riposato» se nelle ultime 24 ore ha giocato meno dell'avversario.
 - All'apertura la bolletta è vuota. Scegli le partite spuntandole nella lista, oppure tocca «Da 2» o «Da 3» per quella consigliata: prima chi è in forma, poi il più probabile. Un secondo tocco la svuota.
 - «Consigli simili riusciti» è la percentuale reale nella stessa fascia. Sotto i 30 casi non si mostra.
+- «Classifica» mostra la classifica della Setka Cup calcolata dalla VM (`classifica.json`, letto solo aprendo quella sezione) e quella mondiale ITTF. La posizione è accanto a ogni nome; toccandola nella scheda si apre la pagina del giocatore.
 - Nel registro la puntata in euro è facoltativa. Senza rete la giocata resta sul dispositivo e parte appena torna. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
 ## Primo avvio
