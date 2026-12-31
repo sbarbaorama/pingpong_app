@@ -89,3 +89,20 @@ test("il registro si riscrive solo se cambia e riprova sul conflitto", async () 
   assert.equal(scritture, 2);
   await assert.rejects(sincronizza("t", () => [{ id: "x" }], async (u, o) => (o.method === "PUT" ? { ok: false, status: 403 } : f(u, o))), (e) => /solo leggere/.test(spiega(e)));
 });
+
+test("bolletta: prima chi è in forma, poi il più probabile", () => {
+  const l = [{ id: "1", p: 0.8, quota: 1.2, in_forma: false }, { id: "2", p: 0.7, quota: 1.4, in_forma: true }, { id: "3", p: 0.75, quota: 1.3, in_forma: false }];
+  assert.deepEqual(C.solidi(l).map((x) => x.id), ["2", "1", "3"]);
+  const b = C.bolletta(C.solidi(l).slice(0, 2));
+  assert.ok(Math.abs(b.p - 0.56) < 1e-9);
+  assert.equal(b.quota, 1.68);
+});
+
+test("bolletta: basta una persa, servono tutte vinte, e gli esiti parziali non si perdono", () => {
+  const b = { id: "x", lato: "b", inizio: 1000, mod: 1, quota: 1.8, vinta: null, gambe: [{ id: "1", lato: "c", vinta: null }, { id: "2", lato: "t", vinta: null }] };
+  const meta = C.chiudi([b], { 1: "c" });
+  assert.deepEqual([meta[0].vinta, meta[0].gambe[0].vinta], [null, true]);
+  assert.equal(C.chiudi(meta, { 2: "t" })[0].vinta, true);
+  assert.equal(C.chiudi([b], { 2: "c" })[0].vinta, false);
+  assert.equal(C.unisci([b], meta, 2000)[0].gambe[0].vinta, true);
+});

@@ -10,8 +10,6 @@ export const euro = (x) => `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2).replac
 export const leggiEuro = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 0 && v < 100000 ? Math.round(v * 100) / 100 : null; };
 export const leggiQuota = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 1 && v < 1000 ? v : null; };
 
-export const valore = (p, q) => p * q - 1;
-
 // Consigli ancora giocabili: quote fresche e partita non iniziata.
 export function giocabili(doc, ora) {
   if (!doc || ora - doc.quote_ts > VECCHIE) return [];
@@ -41,9 +39,22 @@ export function totale(ff) {
 // La regola è confermata solo da almeno 1.000 partite nuove e con un rendimento sopra lo zero anche nel caso peggiore.
 export const confermata = (doc) => doc.nuovo.partite >= 1000 && doc.nuovo.roi_min > 0;
 
+// Prima chi è in forma, poi il più probabile: lo stesso ordine con cui consigli.py verifica le bollette.
+export const solidi = (lista) => [...lista].sort((a, b) => b.in_forma - a.in_forma || b.p - a.p);
+export const bolletta = (gambe) => ({ p: gambe.reduce((x, g) => x * g.p, 1), quota: Math.round(gambe.reduce((x, g) => x * g.quota, 1) * 100) / 100 });
+export const riposato = (c) => c.forma.oggi < c.forma_contro.oggi;
+
+// Una bolletta è persa appena perde una partita, vinta solo quando le ha vinte tutte.
+export const esitoBolletta = (gambe) => (gambe.some((x) => x.vinta === false) ? false : gambe.every((x) => x.vinta) ? true : null);
+
 // Chiude le giocate segnate di cui è arrivato il risultato.
 export function chiudi(registro, esiti) {
-  return registro.map((g) => (g.vinta == null && esiti?.[g.id] ? { ...g, vinta: esiti[g.id] === g.lato } : g));
+  const esito = (x) => (x.vinta == null && esiti?.[x.id] ? { ...x, vinta: esiti[x.id] === x.lato } : x);
+  return registro.map((g) => {
+    if (!g.gambe) return esito(g);
+    const gambe = g.gambe.map(esito);
+    return { ...g, gambe, vinta: g.vinta ?? esitoBolletta(gambe) };
+  });
 }
 
 const chiaveGiocata = (g) => `${g.id}-${g.lato}`;
@@ -55,7 +66,9 @@ export function unisci(a, b, ora) {
   for (const g of [...a, ...b]) {
     const k = chiaveGiocata(g), x = m.get(k);
     const nuova = !x || (g.mod ?? 0) > (x.mod ?? 0) ? g : x;
-    m.set(k, { ...nuova, vinta: nuova.vinta ?? x?.vinta ?? g.vinta ?? null });
+    const u = { ...nuova, vinta: nuova.vinta ?? x?.vinta ?? g.vinta ?? null };
+    if (u.gambe) u.gambe = u.gambe.map((l, i) => ({ ...l, vinta: l.vinta ?? x?.gambe?.[i]?.vinta ?? g.gambe?.[i]?.vinta ?? null }));
+    m.set(k, u);
   }
   return [...m.values()].filter((g) => !g.tolta || g.inizio > ora - 30 * 86400)
     .sort((x, y) => x.inizio - y.inizio || (chiaveGiocata(x) < chiaveGiocata(y) ? -1 : 1));

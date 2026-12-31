@@ -1,17 +1,19 @@
 # Ping pong
 
-App dei consigli sulle partite di Setka Cup: chi giocare, percentuale di successo prevista, quota minima da accettare e quanto sono riusciti davvero i consigli simili.
+App dei consigli sulle partite di Setka Cup: favoriti solidi da mettere in una bolletta da 2 o 3, con la percentuale prevista e quanto sono riusciti davvero i consigli simili.
 
 Indirizzo: https://sbarbaorama.github.io/pingpong_app/
 
-**La regola è in prova.** Sui dati passati i consigli hanno reso il -4,5%. L'avviso resta in cima all'app finché non ci sono almeno 1.000 partite valutate con quote registrate prima dell'inizio e un rendimento sopra lo zero anche nel caso peggiore dell'intervallo al 90%.
+**La regola è in prova.** Sui dati passati (31 luglio - 1 dicembre 2026) le bollette da 2 sono uscite il 53% delle volte e hanno reso il -5,4%. L'avviso resta in cima all'app finché non ci sono almeno 1.000 partite valutate con quote registrate prima dell'inizio e un rendimento sopra lo zero anche nel caso peggiore dell'intervallo al 90%.
 
 ## Come funziona
 
 La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive in `consigli.json` nel repository privato `pingpong_dati`. L'app è una pagina statica che lo legge ogni 2 minuti con un token GitHub. Le giocate che segni vanno in `registro.json`, nello stesso repository privato, e sono uguali su tutti i dispositivi. Il token resta nel browser: qui c'è solo il codice.
 
 - I consigli spariscono se le quote hanno più di 50 minuti e quando la partita inizia.
-- «Finora» è la percentuale reale dei consigli passati nella stessa fascia. Sotto i 30 casi non si mostra.
+- Un favorito entra in lista con almeno il 65% previsto e quota di almeno 1,20. È «in forma» con almeno 4 vittorie nelle ultime 5, «più riposato» se nelle ultime 24 ore ha giocato meno dell'avversario.
+- La bolletta consigliata prende prima chi è in forma, poi il più probabile. Con la casella «Gioco» la cambi a mano.
+- «Consigli simili riusciti» è la percentuale reale nella stessa fascia. Sotto i 30 casi non si mostra.
 - Nel registro la puntata in euro è facoltativa. Senza rete la giocata resta sul dispositivo e parte appena torna. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
 ## Primo avvio
