@@ -13,6 +13,11 @@ export const segno = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1
 export const quota = (x) => x.toFixed(2).replace(".", ",");
 export const migliaia = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 export const euro = (x) => `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".")} €`;
+// Guadagno puntando 1 € su ogni giocata. La VM pubblica la resa arrotondata: sopra le 100 giocate i centesimi non sono affidabili.
+export const guadagno = (m) => {
+  const v = m.roi * m.n, t = m.n < 100 ? euro(v) : `${v < 0 ? "−" : ""}${migliaia(Math.round(Math.abs(v)))} €`;
+  return v > 0 ? `+${t}` : t;
+};
 export const leggiEuro = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 0 && v < 100000 ? Math.round(v * 100) / 100 : null; };
 export const leggiQuota = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 1 && v < 1000 ? v : null; };
 
