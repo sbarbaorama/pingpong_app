@@ -7,7 +7,7 @@ const memoria = {
   get: (k, alt) => { try { return JSON.parse(localStorage.getItem(`pingpong-${k}`)) ?? alt; } catch { return alt; } },
   set: (k, v) => { try { localStorage.setItem(`pingpong-${k}`, JSON.stringify(v)); return true; } catch { return false; } },
 };
-const s = { doc: memoria.get("dati", null), errore: null, erroreRegistro: null, puntata: memoria.get("puntata", null), ordine: memoria.get("ordine", "ora"), scelto: null, quante: memoria.get("quante", 2), gambe: null, quotaMia: null, registro: memoria.get("registro", []) };
+const s = { doc: memoria.get("dati", null), errore: null, erroreRegistro: null, puntata: memoria.get("puntata", null), ordine: memoria.get("ordine", "ora"), scelto: null, quante: memoria.get("quante", 2), gambe: [], quotaMia: null, registro: memoria.get("registro", []) };
 const larga = matchMedia("(min-width:1000px)");
 const adesso = () => Math.floor(Date.now() / 1000);
 const token = () => memoria.get("token", "");
@@ -23,7 +23,7 @@ const breve = (n, altro) => { const c = n.split(" ").slice(1).join(" "); return 
 
 const chiave = (c) => `${c.id}-${c.lato}`;
 
-// La bolletta è quella consigliata finché non si aggiunge o toglie una partita a mano.
+// All'apertura la bolletta è vuota. «Da 2» e «Da 3» mettono quella consigliata (gambe null), che poi si cambia a mano.
 function gambe(lista) {
   const g = s.gambe ? lista.filter((c) => s.gambe.includes(chiave(c))) : C.solidi(lista).slice(0, s.quante);
   return g.sort((a, b) => a.inizio - b.inizio);
@@ -77,7 +77,7 @@ function vistaBolletta(g) {
 ${g.length ? `<ul>${nomi}</ul><p class="esce"><b>${C.perc(p)}</b><span>${g.length === 1 ? "previsto" : "che esca"}</span></p>
 ${segn ? `<p class="fatta"><strong>Segnata</strong> a quota ${C.quota(segn.quota)}, ${segn.puntata ? `puntata ${C.euro(segn.puntata)}` : "senza soldi"}.</p>`
     : `<div class="campi"><label for="q">Quota<input id="q" inputmode="decimal" autocomplete="off" value="${mia == null ? "" : C.quota(mia)}" data-quota="${esc(id)}"></label><label for="puntata">Puntata €<input id="puntata" inputmode="decimal" autocomplete="off" placeholder="prova" value="${s.puntata ? C.quota(s.puntata) : ""}"></label></div>`}
-<button class="${segn ? "secondario" : "primario"}" data-segna>${segn ? "Togli" : "Segna"}</button>` : '<p class="muto">Scegli le partite dalla lista, con la casella «Gioco».</p>'}</section>`;
+<button class="${segn ? "secondario" : "primario"}" data-segna>${segn ? "Togli" : "Segna"}</button>` : '<p class="muto">Scegli le partite con la casella «Gioco», oppure tocca «Da 2» o «Da 3» per quelle consigliate.</p>'}</section>`;
 }
 
 // Una riga del confronto: a sinistra chi giocare, a destra l'avversario.
@@ -233,7 +233,7 @@ document.addEventListener("click", (e) => {
   const el = (sel) => e.target.closest(sel);
   let b;
   if ((b = el("[data-ordine]"))) { s.ordine = b.dataset.ordine; memoria.set("ordine", s.ordine); disegna(); document.querySelector(`[data-ordine="${s.ordine}"]`)?.focus(); }
-  else if ((b = el("[data-quante]"))) { s.quante = Number(b.dataset.quante); s.gambe = null; memoria.set("quante", s.quante); disegna(); document.querySelector(`[data-quante="${s.quante}"]`)?.focus();
+  else if ((b = el("[data-quante]"))) { const n = Number(b.dataset.quante); s.gambe = !s.gambe && s.quante === n ? [] : null; s.quante = n; memoria.set("quante", s.quante); disegna(); document.querySelector(`[data-quante="${s.quante}"]`)?.focus();
   } else if ((b = el("[data-gamba]"))) { const k = b.dataset.gamba, tipo = b.tagName; cambiaGamba(k); disegna(); document.querySelector(`${tipo}[data-gamba="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   } else if (el(".b")) return;      // il bordo attorno alla casella non apre la partita
   else if ((b = el("[data-riga]")) && larga.matches) { e.preventDefault(); scegli(b.dataset.riga);
