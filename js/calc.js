@@ -94,3 +94,16 @@ export function bilancio(tutte) {
   return { segnate: registro.length, chiuse: c.length, vinte: c.filter((g) => g.vinta).length, utile, roi: c.length ? utile / c.length : null,
     puntati: soldi.reduce((s, g) => s + g.puntata, 0), guadagno: soldi.reduce((s, g) => s + g.puntata * (g.vinta ? g.quota - 1 : -1), 0) };
 }
+
+// Indirizzo della «nuova scommessa» di BankBet già compilata, nel formato di bankbet/js/signals.js.
+// Nelle multiple BankBet ricalcola la quota da quelle delle partite: se quella giocata è diversa lo dice la nota.
+export function linkBankbet(g) {
+  const gambe = g.gambe ?? [g], uno = gambe.length === 1 ? gambe[0] : null, partita = (l) => (l.contro ? `${l.gioca} - ${l.contro}` : l.gioca);
+  const note = [!uno && bolletta(gambe).quota !== g.quota ? `Quota totale giocata ${quota(g.quota)}: correggi le quote delle partite` : "",
+    g.vinta == null ? "" : `Già conclusa: ${g.vinta ? "vinta" : "persa"}`].filter(Boolean).join(". ");
+  const q = { src: "pingpong", sport: "Ping pong", comp: "Setka Cup", ev: uno ? partita(uno) : `Ping pong: ${g.gioca}`, mkt: uno ? "Vincente" : "", sel: uno ? uno.gioca : "",
+    odds: g.quota.toFixed(2), stake: g.puntata ? g.puntata.toFixed(2) : "", prob: (g.p * 100).toFixed(1), ref: uno ? `pp:${uno.id}` : "",
+    date: new Date(gambe[0].inizio * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }), tags: uno ? "singola app" : "multipla app", note,
+    legs: uno ? "" : JSON.stringify(gambe.map((l) => ({ e: partita(l), m: "Vincente", s: l.gioca, o: l.quota, r: `pp:${l.id}` }))) };
+  return `https://sbarbaorama.github.io/bankbet/#new?${Object.entries(q).filter(([, v]) => v !== "").map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
+}

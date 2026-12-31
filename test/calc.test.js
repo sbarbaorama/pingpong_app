@@ -122,3 +122,14 @@ test("i due campionati restano separati", () => {
   assert.deepEqual(C.giocabili(C.campionato(doc, C.LIGA), 1100), []);
   assert.deepEqual([{}, { lega: C.LIGA }].map(C.legaDi), [C.SETKA, C.LIGA]);
 });
+
+test("BankBet riceve singole e multiple già compilate", () => {
+  const l = (id, gioca, contro, quota) => ({ id, lato: "c", inizio: 1798758000, gioca, contro, p: 0.7, quota, vinta: null });     // 01/01/2027, 00:00 a Roma
+  const leggi = (g) => Object.fromEntries(new URLSearchParams(C.linkBankbet(g).split("#new?")[1]));
+  const uno = leggi({ gioca: "Krol", p: 0.7, quota: 1.35, puntata: 5, vinta: null, gambe: [l("9", "Yan Krol", "Ivan Bó & C", 1.33)] });
+  assert.deepEqual([uno.ev, uno.sel, uno.odds, uno.stake, uno.prob, uno.date, uno.ref, uno.legs, uno.note], ["Yan Krol - Ivan Bó & C", "Yan Krol", "1.35", "5.00", "70.0", "2027-01-01", "pp:9", undefined, undefined]);
+  const due = { gioca: "Krol + Rossi", p: 0.49, quota: 1.68, puntata: 2.5, vinta: null, gambe: [l("9", "Yan Krol", "A", 1.2), l("8", "Ugo Rossi", "B", 1.4)] };
+  assert.deepEqual(JSON.parse(leggi(due).legs)[1], { e: "Ugo Rossi - B", m: "Vincente", s: "Ugo Rossi", o: 1.4, r: "pp:8" });
+  assert.deepEqual([leggi(due).note, leggi(due).stake], [undefined, "2.50"]);
+  assert.match(leggi({ ...due, quota: 1.7, vinta: true }).note, /1,70.*vinta/);
+});

@@ -103,9 +103,9 @@ function vistaBolletta(g) {
   const nomi = g.map((c) => `<li>${racchetta(24, "rosso")}<span><a href="#partita/${encodeURIComponent(chiave(c))}" data-riga="${esc(chiave(c))}">${esc(cognome(c.gioca))}</a>${ore(c.inizio)}, quota ${C.quota(c.quota)}</span></li>`).join("");
   return `<section class="bolletta" aria-label="Bolletta"><div class="capo"><h2>Bolletta${prova() ? " di prova" : ""}</h2><div class="ordina" role="group" aria-label="Bolletta consigliata">${scelta(2)}${scelta(3)}</div></div>
 ${g.length ? `<ul>${nomi}</ul><p class="esce"><b>${C.perc(p)}</b><span>${g.length === 1 ? "previsto" : "che esca"}</span></p>
-${segn ? `<p class="fatta"><strong>Segnata</strong> a quota ${C.quota(segn.quota)}, ${segn.puntata ? `puntata ${C.euro(segn.puntata)}` : "senza soldi"}.</p>`
+${segn ? `<p class="fatta"><strong>Segnata</strong> a quota ${C.quota(segn.quota)}, ${segn.puntata ? `puntata ${C.euro(segn.puntata)}` : "senza soldi"}${segn.inviata ? ", inviata a BankBet" : ""}.</p>`
     : `<div class="campi"><label for="q">Quota<input id="q" inputmode="decimal" autocomplete="off" value="${mia == null ? "" : C.quota(mia)}" data-quota="${esc(id)}"></label>${prova() ? "" : `<label for="puntata">Puntata €<input id="puntata" inputmode="decimal" autocomplete="off" placeholder="prova" value="${s.puntata ? C.quota(s.puntata) : ""}"></label>`}</div>`}
-<button class="${segn ? "secondario" : "primario"}" data-segna>${segn ? "Togli" : "Segna"}</button>` : '<p class="vuoto">Spunta le partite nella lista, oppure tocca «Da 2» o «Da 3» per quelle consigliate.</p>'}</section>`;
+<button class="${segn ? "secondario" : "primario"}" data-segna>${segn ? "Togli" : "Segna"}</button>${prova() || (segn && !segn.puntata) ? "" : `<button class="secondario" data-invia>${segn?.inviata ? "Invia di nuovo" : "Invia a BankBet"}</button>`}` : '<p class="vuoto">Spunta le partite nella lista, oppure tocca «Da 2» o «Da 3» per quelle consigliate.</p>'}</section>`;
 }
 
 // Una riga del confronto: a sinistra chi giocare, a destra l'avversario.
@@ -168,7 +168,7 @@ function vistaRendimento() {
   const spedite = (d.bollette ?? []).map((b) => `<tr><th scope="row">${b.giorno.slice(8)}/${b.giorno.slice(5, 7)}, da ${b.n}<br>${b.gambe.map((l) => `<strong>${esc(cognome(l.gioca))}</strong>${l.vinta == null ? "" : l.vinta ? " vinta" : " persa"}`).join("<br>")}</th><td>${C.perc(b.p)}</td><td>${C.quota(b.quota)}</td><td>${esito(b.vinta)}</td></tr>`).join("");
   return `<div class="pila">${alto("Rendimento", `Consigli e bollette di ${LEGHE[s.lega]}${prova() ? ", solo di prova" : ""}`)}${campionati()}<div class="colonne"><div class="pila">
 <section class="carta"><h2>Il tuo registro ${LEGHE[s.lega]}</h2>${b.chiuse ? riga(`Vinte ${b.vinte} su ${b.chiuse}`, `${b.segnate - b.chiuse} in attesa. Come se puntassi sempre la stessa cifra`, C.segno(b.roi)) + (b.puntati ? riga("Con le tue puntate", `${C.euro(b.puntati)} puntati`, `${b.guadagno > 0 ? "+" : ""}${C.euro(b.guadagno)}`) : "") : `<p class="muto">${b.segnate ? `${b.segnate} in attesa del risultato.` : "Segna una bolletta per seguirla qui."}</p>`}${s.erroreRegistro ? `<p class="avviso">${esc(s.erroreRegistro)}</p>` : ""}</section>
-${mie.length ? `<section class="pila stretta"><table><thead><tr><th scope="col">Le tue giocate</th><th scope="col">Quota</th><th scope="col">Puntata</th><th scope="col">Esito</th></tr></thead><tbody>${mie.slice(0, 50).map((g) => `<tr><th scope="row">${quando(g.inizio)}<br>${g.gambe ? g.gambe.map((l) => `<strong>${esc(cognome(l.gioca))}</strong>${l.vinta == null ? "" : l.vinta ? " vinta" : " persa"}`).join("<br>") : `<strong>${esc(g.gioca)}</strong>`}<br><button class="link" data-togli="${esc(chiave(g))}" aria-label="Togli ${esc(g.gioca)}">Togli</button></th><td>${C.quota(g.quota)}</td><td>${g.puntata ? C.euro(g.puntata) : "prova"}</td><td>${esito(g.vinta)}</td></tr>`).join("")}</tbody></table>${mie.length > 50 ? '<p class="piccolo muto">Qui le ultime 50. Il rendimento le conta tutte.</p>' : ""}</section>` : ""}
+${mie.length ? `<section class="pila stretta"><table><thead><tr><th scope="col">Le tue giocate</th><th scope="col">Quota</th><th scope="col">Puntata</th><th scope="col">Esito</th></tr></thead><tbody>${mie.slice(0, 50).map((g) => `<tr><th scope="row">${quando(g.inizio)}<br>${g.gambe ? g.gambe.map((l) => `<strong>${esc(cognome(l.gioca))}</strong>${l.vinta == null ? "" : l.vinta ? " vinta" : " persa"}`).join("<br>") : `<strong>${esc(g.gioca)}</strong>`}<br><button class="link" data-togli="${esc(chiave(g))}" aria-label="Togli ${esc(g.gioca)}">Togli</button>${g.puntata && C.legaDi(g) === C.SETKA ? ` <button class="link" data-rinvia="${esc(chiave(g))}" aria-label="${g.inviata ? "Invia di nuovo" : "Invia"} ${esc(g.gioca)} a BankBet">${g.inviata ? "Invia di nuovo" : "Invia a BankBet"}</button>` : ""}</th><td>${C.quota(g.quota)}</td><td>${g.puntata ? C.euro(g.puntata) : "prova"}</td><td>${esito(g.vinta)}</td></tr>`).join("")}</tbody></table>${mie.length > 50 ? '<p class="piccolo muto">Qui le ultime 50. Il rendimento le conta tutte.</p>' : ""}</section>` : ""}
 ${rec ? `<section class="pila stretta"><h2>Ultimi consigli conclusi</h2><table><thead><tr><th scope="col">Gioca</th><th scope="col">Previsto</th><th scope="col">Quota</th><th scope="col">Esito</th></tr></thead><tbody>${rec}</tbody></table><p class="piccolo muto">Quota e percentuale sono le ultime mostrate prima della partita. Non cambiano se cambi le soglie.</p></section>` : ""}
 ${spedite ? `<section class="pila stretta"><h2>Bollette mandate su Telegram</h2><table><thead><tr><th scope="col">Bolletta</th><th scope="col">Previsto</th><th scope="col">Quota</th><th scope="col">Esito</th></tr></thead><tbody>${spedite}</tbody></table></section>` : ""}</div><div class="pila">
 <section class="carta pila stretta"><h2>Verifica con quote prima della partita</h2><div><strong class="n">${C.migliaia(nu.partite)}</strong> di circa 1.000 partite</div><div class="asta"><i style="width:${avanti}%"></i></div>
@@ -300,6 +300,29 @@ async function sincronizzaRegistro() {
   } catch (e) { s.erroreRegistro = e.scrittura ? spiega(e) : `Scommesse non ancora salvate online. ${spiega(e)}`; } finally { inCorso = false; }
 }
 
+const segnata = (k) => s.registro.find((x) => !x.tolta && chiave(x) === k);
+
+// Mette nel registro la bolletta scelta; false se quota o puntata vanno corrette. In BankBet la puntata serve sempre.
+function segna(g, conSoldi = false) {
+  const id = idBolletta(g), q = $("q"), campo = $("puntata"), quota = C.leggiQuota(q.value), puntata = campo ? C.leggiEuro(campo.value) : null;
+  const errato = !quota ? q : campo && !puntata && (conSoldi || campo.value.trim()) ? campo : null;
+  if (errato) { if (errato === campo) campo.placeholder = "scrivila"; errato.setAttribute("aria-invalid", "true"); errato.focus(); return false; }
+  if (campo) { s.puntata = puntata; memoria.set("puntata", puntata); }
+  salvaRegistro([...s.registro.filter((x) => chiave(x) !== `${id}-b`), { id, lega: s.lega, lato: "b", inizio: g.at(-1).inizio, gioca: g.map((c) => cognome(c.gioca)).join(" + "), p: C.bolletta(g).p, quota, puntata,
+    gambe: g.map((c) => ({ id: c.id, lato: c.lato, inizio: c.inizio, gioca: c.gioca, contro: c.contro, p: c.p, quota: c.quota, vinta: null })), vinta: null, mod: Date.now() }]);
+  sincronizzaRegistro().then(ridisegna);
+  return true;
+}
+
+// Apre BankBet con la scommessa già compilata, come fa Pronos: là si controlla e si salva.
+function invia(k) {
+  const g = segnata(k);
+  if (!g) return;
+  open(C.linkBankbet(g), "_blank", "noopener");
+  salvaRegistro(s.registro.map((x) => (x === g ? { ...g, inviata: true, mod: Date.now() } : x)));
+  sincronizzaRegistro().then(ridisegna);
+}
+
 function togli(k) {
   salvaRegistro(s.registro.map((g) => (chiave(g) === k ? { ...g, tolta: true, mod: Date.now() } : g)));
   sincronizzaRegistro().then(ridisegna);
@@ -345,19 +368,16 @@ document.addEventListener("click", (e) => {
   } else if (el(".b")) return;      // il bordo attorno alla casella non apre la partita
   else if ((b = el("[data-riga]")) && larga.matches) { e.preventDefault(); scegli(b.dataset.riga);
   } else if ((b = el("[data-segna]"))) {
-    const g = gambe(C.giocabili(dati(), adesso())), id = idBolletta(g), k = `${id}-b`;
+    const g = gambe(C.giocabili(dati(), adesso())), k = `${idBolletta(g)}-b`;
     if (!g.length) return disegna();
-    if (s.registro.some((x) => !x.tolta && chiave(x) === k)) togli(k);
-    else {
-      const q = $("q"), campo = $("puntata"), quota = C.leggiQuota(q.value), puntata = campo ? C.leggiEuro(campo.value) : null;
-      const errato = !quota ? q : campo?.value.trim() && !puntata ? campo : null;
-      if (errato) { errato.setAttribute("aria-invalid", "true"); errato.focus(); return; }
-      if (campo) { s.puntata = puntata; memoria.set("puntata", puntata); }
-      salvaRegistro([...s.registro.filter((x) => chiave(x) !== k), { id, lega: s.lega, lato: "b", inizio: g.at(-1).inizio, gioca: g.map((c) => cognome(c.gioca)).join(" + "), p: C.bolletta(g).p, quota, puntata,
-        gambe: g.map((c) => ({ id: c.id, lato: c.lato, inizio: c.inizio, gioca: c.gioca, contro: c.contro, p: c.p, quota: c.quota, vinta: null })), vinta: null, mod: Date.now() }]);
-      sincronizzaRegistro().then(ridisegna);
-    }
+    if (segnata(k)) togli(k); else if (!segna(g)) return;
     disegna(); document.querySelector("[data-segna]")?.focus({ preventScroll: true });
+  } else if (el("[data-invia]")) {
+    const g = gambe(C.giocabili(dati(), adesso())), k = `${idBolletta(g)}-b`;
+    if (!g.length) return disegna();
+    if (!segnata(k) && !segna(g, true)) return;
+    invia(k); disegna(); document.querySelector("[data-invia]")?.focus({ preventScroll: true });
+  } else if ((b = el("[data-rinvia]"))) { const k = b.dataset.rinvia; invia(k); disegna(); document.querySelector(`[data-rinvia="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   } else if ((b = el("[data-togli]"))) { togli(b.dataset.togli); disegna();
   } else if (el("[data-salva]")) {
     const t = $("token").value.trim();

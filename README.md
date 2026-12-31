@@ -16,6 +16,7 @@ La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive i
 - All'apertura la bolletta è vuota. Scegli le partite spuntandole nella lista, oppure tocca «Da 2» o «Da 3» per quella consigliata: prima chi è in forma, poi il più probabile. Un secondo tocco la svuota.
 - «Consigli simili riusciti» è la percentuale reale nella stessa fascia. Sotto i 30 casi non si mostra.
 - «Classifica» mostra le classifiche di Setka Cup e Liga Pro calcolate dalla VM (`classifica.json`, letto solo aprendo quella sezione) e quella mondiale ITTF. La posizione è accanto a ogni nome; toccandola nella scheda si apre la pagina del giocatore.
+- «Invia a BankBet» segna la bolletta nel registro e apre BankBet con la scommessa già compilata, da controllare e salvare là. Serve la puntata. C'è anche in «Rendimento», accanto alle giocate con soldi. Non vale per la Liga Pro. L'esito in BankBet si segna a mano, e togliere una giocata qui non la toglie da BankBet.
 - Nel registro la puntata in euro è facoltativa. Senza rete la giocata resta sul dispositivo e parte appena torna. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
 ## Primo avvio
