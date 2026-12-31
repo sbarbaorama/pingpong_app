@@ -41,7 +41,7 @@ function vistaOggi() {
   const titolo = `<h1>${n ? `${n} ${n === 1 ? "consiglio" : "consigli"} in Setka Cup` : "Nessun consiglio ora"}</h1>`;
   if (!n) {
     const vecchio = adesso() - s.doc.quote_ts > C.VECCHIE;
-    return `<div class="pila">${titolo}${vecchio ? statoVecchio() : `<p>Ho valutato ${s.doc.valutate} partite e nessuna ha una quota abbastanza alta. Le quote si aggiornano ogni 12 minuti.</p>`}</div>`;
+    return `<div class="pila">${titolo}${vecchio ? statoVecchio() : `<p>Ho valutato ${s.doc.valutate} partite e nessuna ha una quota abbastanza alta. Le quote si aggiornano ogni 20 minuti.</p>`}</div>`;
   }
   const scelto = ordinati.find((c) => chiave(c) === s.scelto) ?? ordinati[0];
   const righe = ordinati.map((c) => {
