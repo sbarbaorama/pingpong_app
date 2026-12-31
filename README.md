@@ -12,7 +12,7 @@ La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive i
 
 - I consigli spariscono se le quote hanno più di 50 minuti e quando la partita inizia.
 - Un favorito entra in lista con almeno il 65% previsto e quota di almeno 1,20. È «in forma» con almeno 4 vittorie nelle ultime 5, «più riposato» se nelle ultime 24 ore ha giocato meno dell'avversario.
-- All'apertura la bolletta è vuota. Scegli le partite con la casella «Gioco», oppure tocca «Da 2» o «Da 3» per quella consigliata: prima chi è in forma, poi il più probabile. Un secondo tocco la svuota.
+- All'apertura la bolletta è vuota. Scegli le partite spuntandole nella lista, oppure tocca «Da 2» o «Da 3» per quella consigliata: prima chi è in forma, poi il più probabile. Un secondo tocco la svuota.
 - «Consigli simili riusciti» è la percentuale reale nella stessa fascia. Sotto i 30 casi non si mostra.
 - Nel registro la puntata in euro è facoltativa. Senza rete la giocata resta sul dispositivo e parte appena torna. Il risultato arriva da solo se apri l'app entro 14 giorni.
 
@@ -21,8 +21,12 @@ La VM calcola i consigli (`consigli.py` nel repository `pingpong`) e li scrive i
 1. Crea un [token GitHub](https://github.com/settings/personal-access-tokens/new) limitato a `pingpong_dati`, con «Contents: Read and write».
 2. Apri l'app, incolla il token e premi «Salva e collega».
 
+## Grafica
+
+Stile «Due gomme»: rosso chi si gioca, nero l'avversario, come le due gomme di una racchetta. I disegni sono in `js/disegni.js` e prendono i colori da `css/app.css`, anche nel tema scuro.
+
 ## Sviluppo
 
 Nessuna compilazione. Test: `npm test`. In locale: `python -m http.server`. Quando cambia l'elenco dei file, aggiorna `FILE` e la versione in `sw.js`.
 
-Font: IBM Plex, licenza SIL Open Font (`fonts/LICENSE`).
+Font: Archivo, licenza SIL Open Font (`fonts/LICENSE`).
