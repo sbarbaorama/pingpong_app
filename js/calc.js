@@ -1,0 +1,51 @@
+// Conti dell'app, senza schermate: si provano con node --test.
+export const VECCHIE = 40 * 60;      // oltre, le quote non sono più affidabili e i consigli si nascondono
+export const POCHI = 30;             // sotto, la percentuale reale non si mostra
+
+export const perc = (x) => `${Math.round(x * 100)}%`;
+export const segno = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1).replace(".", ",")}%`;
+export const quota = (x) => x.toFixed(2).replace(".", ",");
+export const migliaia = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+export const leggiQuota = (t) => { const v = Number(String(t).trim().replace(",", ".")); return v > 1 && v < 1000 ? v : null; };
+
+export const valore = (p, q) => p * q - 1;
+
+// Consigli ancora giocabili: quote fresche e partita non iniziata.
+export function giocabili(doc, ora) {
+  if (!doc || ora - doc.quote_ts > VECCHIE) return [];
+  return doc.consigli.filter((c) => c.inizio > ora);
+}
+
+// Fasce di probabilità con i consigli passati e quelli nuovi insieme.
+export function fasce(doc) {
+  const m = new Map();
+  for (const f of [...(doc.storico.fasce ?? []), ...(doc.nuovo.fasce ?? [])]) {
+    const x = m.get(f.da) ?? { da: f.da, a: f.a, n: 0, previsti: 0, riusciti: 0 };
+    x.n += f.n; x.previsti += f.previsto * f.n; x.riusciti += f.riusciti * f.n;
+    m.set(f.da, x);
+  }
+  return [...m.values()].sort((x, y) => x.da - y.da)
+    .map((x) => ({ da: x.da, a: x.a, n: x.n, previsto: x.previsti / x.n, riusciti: x.riusciti / x.n }));
+}
+
+export const finora = (ff, p) => ff.find((f) => p >= f.da && (p < f.a || f.a === 1) && f.n >= POCHI) ?? null;
+
+export function totale(ff) {
+  const n = ff.reduce((s, f) => s + f.n, 0);
+  if (!n) return null;
+  return { n, previsto: ff.reduce((s, f) => s + f.previsto * f.n, 0) / n, riusciti: ff.reduce((s, f) => s + f.riusciti * f.n, 0) / n };
+}
+
+// La regola è confermata solo da almeno 1.000 partite nuove e con un rendimento sopra lo zero anche nel caso peggiore.
+export const confermata = (doc) => doc.nuovo.partite >= 1000 && doc.nuovo.roi_min > 0;
+
+// Chiude le giocate segnate di cui è arrivato il risultato.
+export function chiudi(registro, esiti) {
+  return registro.map((g) => (g.vinta == null && esiti?.[g.id] ? { ...g, vinta: esiti[g.id] === g.lato } : g));
+}
+
+export function bilancio(registro) {
+  const c = registro.filter((g) => g.vinta != null);
+  const utile = c.reduce((s, g) => s + (g.vinta ? g.quota - 1 : -1), 0);
+  return { segnate: registro.length, chiuse: c.length, vinte: c.filter((g) => g.vinta).length, utile, roi: c.length ? utile / c.length : null };
+}
