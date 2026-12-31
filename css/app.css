@@ -36,6 +36,7 @@ th,td{padding:10px 8px;border-top:1px solid var(--linea);text-align:right;font-w
 .lista .o{width:62px;padding-left:14px;font-size:14px;font-weight:400;color:var(--muto)}.lista .p{width:98px}.lista .b{width:54px;padding:0}.lista .b label{display:grid;place-items:center;min-height:64px;cursor:pointer}.lista .b input{width:22px;height:22px;margin:0;accent-color:var(--rosso)}
 .lista .p>div{display:flex;align-items:center;justify-content:flex-end;gap:10px}.quota{font-size:12px;font-weight:400;line-height:1.2;text-align:right;color:var(--muto)}.quota b{display:block;font-size:15px;color:var(--ink)}
 .lista a{display:block;text-decoration:none}.lista a b{display:block;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.lista a span,.lista em{display:block;font-size:13px;line-height:1.35;color:var(--muto)}.lista em{font-style:normal;font-weight:700;color:var(--rosso-t)}
+.lista .gara em{display:inline}.scheda .gara{margin:10px 0 -4px;font-size:14px;font-weight:700;line-height:1.3}
 .lista .scelta{background:var(--nero)}.lista .scelta :is(.o,a,span,em,.quota,.quota b){color:#fff}
 
 /* le intestazioni non si vedono ma si leggono con uno screen reader e danno la larghezza alle colonne */
@@ -92,7 +93,7 @@ main{padding:0 24px 32px}.oggi main{max-width:none;padding:0}.rendimento main{ma
 .elenco{background:var(--carta);display:flex;flex-direction:column;min-width:0}.cima{margin:0;padding:12px 20px 10px;gap:10px}.ordina button{min-height:36px;font-size:13px}.elenco h1{font-size:23px}.cima .avviso{font-size:13px}
 .lista{margin:0;width:100%}.lista .o{width:72px;padding-left:20px}.lista .b{width:60px}.lista tbody tr{cursor:pointer}.lista tbody tr:not(.scelta):hover{background:var(--tasto)}.lista tbody td,.lista tbody th{padding-top:6px;padding-bottom:6px}.lista a:focus-visible{outline-offset:4px}
 .scheda{display:flex;flex-direction:column;min-width:0}.scheda>.scorre{flex:1;padding:14px 28px;gap:14px}.scheda>.scorre>*{width:100%;max-width:1364px}
-.duello{--h:178px;--w:calc(var(--h)*.69);margin:0;flex:none}.meta{padding:calc(var(--h)*.07) 26px}.nome{font-size:min(calc(var(--h)*.125),calc((100cqw - var(--w) - 30px)/(var(--l)*.7)));line-height:1.02;max-width:calc(100cqw - var(--w) - 14px)}.meta.nera>.nome{margin-left:auto}
+.scheda .gara{margin:0 0 -6px}.duello{--h:168px;--w:calc(var(--h)*.69);margin:0;flex:none}.meta{padding:calc(var(--h)*.07) 26px}.nome{font-size:min(calc(var(--h)*.125),calc((100cqw - var(--w) - 30px)/(var(--l)*.7)));line-height:1.02;max-width:calc(100cqw - var(--w) - 14px)}.meta.nera>.nome{margin-left:auto}
 .meta svg{bottom:calc(var(--h)*-.27)}.meta:not(.nera) svg{left:auto;right:26px}.meta.nera svg{left:26px}.meta p.q{position:absolute;bottom:calc(var(--h)*.06);left:26px;font-size:14px;margin:0}.meta.nera p.q{left:auto;right:26px}.meta .q b{display:block;font-size:calc(var(--h)*.108);font-stretch:112%;font-weight:800;line-height:1.1}
 .duello>.palla{left:calc(50% - 24px);width:48px;height:48px;top:calc(50% - 24px)}
 .decidi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:32px;align-items:center}.giudizio button{min-height:36px;font-size:14px}.giudizio{gap:8px}

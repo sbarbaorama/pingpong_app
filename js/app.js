@@ -26,6 +26,7 @@ const breve = (n, altro) => { const c = n.split(" ").slice(1).join(" "); return 
 const alto = (titolo, nota = "") => `<header class="alto"><h1>${titolo}</h1>${nota ? `<p>${nota}</p>` : ""}${racchetta(132, larga.matches ? "rosso" : "nero")}${pallina(34)}</header>`;
 const quoteDelle = () => `Quote delle ${quando(s.doc.quote_ts)}`;
 const versoGiocatore = (n) => `#giocatore/${encodeURIComponent(n)}`;
+const GARA = "Setka Cup";      // consigli.py consiglia solo questa competizione, e la fonte non indica il torneo
 const posto = (p) => (p ? `<i class="posto">${p}°</i>` : "");
 const mondiale = (m) => (m ? `<span class="mondo">ITTF ${m.pos}° (${esc(m.paese)})</span>` : "");
 const esito = (v) => (v == null ? "in attesa" : `<span class="esito${v ? " v" : ""}">${v ? "Vinta" : "Persa"}</span>`);
@@ -68,7 +69,7 @@ function vistaOggi() {
   const righe = ordinati.map((c) => {
     const k = chiave(c), qui = larga.matches && c === scelto, segni = [c.in_forma && "in forma", C.riposato(c) && "più riposato"].filter(Boolean).join(", ");
     return `<tr data-riga="${esc(k)}"${qui ? ' class="scelta"' : ""}><td class="o">${ore(c.inizio)}${giorno(c.inizio) === giorno(adesso()) ? "" : `<br>${giorno(c.inizio)}`}</td>
-<th scope="row" class="g"><a href="#partita/${encodeURIComponent(k)}" data-apri="${esc(k)}"${qui ? ' aria-current="true"' : ""}><b>${esc(c.gioca)}${posto(c.pos)}</b><span>contro ${esc(breve(c.contro, c.gioca))}${posto(c.pos_contro)}</span>${segni ? `<em>${segni[0].toUpperCase()}${segni.slice(1)}</em>` : ""}</a></th>
+<th scope="row" class="g"><a href="#partita/${encodeURIComponent(k)}" data-apri="${esc(k)}"${qui ? ' aria-current="true"' : ""}><b>${esc(c.gioca)}${posto(c.pos)}</b><span>contro ${esc(breve(c.contro, c.gioca))}${posto(c.pos_contro)}</span><span class="gara">${GARA}${segni ? `, <em>${segni}</em>` : ""}</span></a></th>
 <td class="p"><div><span class="quota">quota<b>${C.quota(c.quota)}</b></span>${racchetta(38, "rosso", C.perc(c.p), 74)}</div></td><td class="b"><label><input type="checkbox" data-gamba="${esc(k)}" aria-label="${esc(c.gioca)} in bolletta"${g.includes(c) ? " checked" : ""}></label></td></tr>`;
   }).join("");
   const bottone = (id, t) => `<button data-ordine="${id}" aria-pressed="${s.ordine === id}">${t}</button>`;
@@ -114,7 +115,7 @@ function scheda(c, ff) {
   const rango = (n, p, m) => (p ? `<p><a href="${versoGiocatore(n)}">${p}° in classifica</a>${m ? `<br>${mondiale(m)}` : ""}</p>` : m ? `<p>${mondiale(m)}</p>` : "");
   const nome = (n, tag) => `<${tag} class="nome" style="--l:${Math.max(6, ...n.split(" ").map((x) => x.length))}">${esc(n)}</${tag}>`;
   return `<article class="scheda" aria-label="Partita scelta"><div class="scorre" data-scorre="${esc(k)}">
-<header class="duello"><div class="meta">${nome(c.gioca, "h1")}<p>da giocare, ore ${quando(c.inizio)}</p>${rango(c.gioca, c.pos, c.ittf)}<p class="q">quota <b>${C.quota(c.quota)}</b></p>${racchetta(200, "rosso", C.perc(c.p))}</div><div class="meta nera">${nome(c.contro, "p")}<p>avversario</p>${rango(c.contro, c.pos_contro, c.ittf_contro)}<p class="q">quota <b>${C.quota(c.quota_contro)}</b></p>${racchetta(200, "gomma", C.perc(1 - c.p))}</div>${pallina(48)}</header>
+<p class="gara">${GARA}, ore ${quando(c.inizio)}</p><header class="duello"><div class="meta">${nome(c.gioca, "h1")}<p>da giocare</p>${rango(c.gioca, c.pos, c.ittf)}<p class="q">quota <b>${C.quota(c.quota)}</b></p>${racchetta(200, "rosso", C.perc(c.p))}</div><div class="meta nera">${nome(c.contro, "p")}<p>avversario</p>${rango(c.contro, c.pos_contro, c.ittf_contro)}<p class="q">quota <b>${C.quota(c.quota_contro)}</b></p>${racchetta(200, "gomma", C.perc(1 - c.p))}</div>${pallina(48)}</header>
 <section class="decidi"><dl>${misura("Previsto dal modello", c.p, "modello")}${misura("Consigli simili riusciti", f?.riusciti)}${misura(`Serve a quota ${C.quota(c.quota)}`, serve, "serve")}</dl>
 <div class="giudizio"><p>${giudizio}</p><button class="secondario" data-gamba="${esc(k)}">${dentro ? "Togli dalla bolletta" : "Aggiungi alla bolletta"}</button></div></section>
 <div class="storia"><section><h2>Stato di forma</h2><table class="faccia"><tbody>${confronto("Vinte in 30 giorni", forma(c.forma), forma(c.forma_contro))}${confronto("Ultime partite<span>la più recente a sinistra</span>", serie(c.forma.ultime), serie(c.forma_contro.ultime))}${confronto("Partite in 24 ore", c.forma.oggi, c.forma_contro.oggi)}${confronto("Ultima partita", fa(c.forma.ultima), fa(c.forma_contro.ultima))}</tbody></table></section>
