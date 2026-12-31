@@ -112,3 +112,13 @@ test("la ricerca nella classifica ignora maiuscole, accenti e ordine", () => {
   assert.ok(C.corrisponde("Yan Krol", ""));
   assert.ok(!C.corrisponde("Yan Krol", "krolenko"));
 });
+
+test("i due campionati restano separati", () => {
+  const due = { ...doc, bollette: [1], valutate: 9, liga_pro: { valutate: 3, consigli: [{ id: "7", inizio: 2000 }], storico: {}, nuovo: { partite: 0 } } };
+  assert.equal(C.campionato(due, C.SETKA), due);
+  const l = C.campionato(due, C.LIGA);
+  assert.deepEqual([l.valutate, l.quote_ts, l.bollette, C.giocabili(l, 1100).map((c) => c.id)], [3, 1000, [], ["7"]]);
+  assert.equal(C.campionato(doc, C.LIGA), null);
+  assert.deepEqual(C.giocabili(C.campionato(doc, C.LIGA), 1100), []);
+  assert.deepEqual([{}, { lega: C.LIGA }].map(C.legaDi), [C.SETKA, C.LIGA]);
+});
