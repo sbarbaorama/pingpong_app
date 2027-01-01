@@ -112,3 +112,17 @@ export function linkBankbet(g) {
     legs: uno ? "" : JSON.stringify(gambe.map((l) => ({ e: partita(l), m: "Vincente", s: l.gioca, o: l.quota, r: `pp:${l.id}` }))) };
   return `https://sbarbaorama.github.io/bankbet/#new?${Object.entries(q).filter(([, v]) => v !== "").map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
 }
+
+// Le partite in cui ho giocato un atleta, su di lui o sul suo avversario. Una partita giocata da sola e in bolletta conta una volta.
+export function mieGiocate(registro, nomi, lega) {
+  const m = new Map();
+  for (const g of registro) {
+    if (g.tolta || legaDi(g) !== lega) continue;
+    for (const l of g.gambe ?? [g]) {
+      const k = `${l.id}-${l.lato}`;
+      if ((nomi.includes(l.gioca) || nomi.includes(l.contro)) && m.get(k)?.vinta == null) m.set(k, l);
+    }
+  }
+  return [...m.values()].sort((a, b) => b.inizio - a.inizio);
+}
+export const conta = (gg) => ({ n: gg.length, vinte: gg.filter((g) => g.vinta).length, perse: gg.filter((g) => g.vinta === false).length });
