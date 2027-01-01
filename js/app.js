@@ -137,6 +137,19 @@ function ultimaGara(f) {
   return `${io > lui ? "Vinta" : "Persa"} ${io}-${lui}<span class="sotto">${g.fine ? "" : "iniziata "}${fa(g.fine ?? g.inizio)}, ${io > lui ? "su" : "contro"} ${esc(breve(g.contro, ""))}</span><span class="sotto">${g.punti.map((x) => `<span class="set1">${x.join("-")}</span>`).join(" ")}</span>`;
 }
 
+// Le giocate del registro sui due atleti: quante volte vincenti o perdenti, e una per una con l'esito.
+function mie(c) {
+  const gg = C.mieGiocate(s.registro, [c.gioca, c.contro], s.lega), titolo = "<h2>Le tue giocate</h2>";
+  if (!gg.length) return `<section class="mie vuote">${titolo}<p class="muto">Non hai mai giocato né ${esc(c.gioca)} né ${esc(c.contro)}.</p></section>`;
+  const una = (n, x, y) => `${n} ${n === 1 ? x : y}`;
+  const cella = (ll) => { const k = C.conta(ll), att = k.n - k.vinte - k.perse; return k.n ? `<b class="dato">${una(k.n, "volta", "volte")}</b><span class="sotto">${[k.vinte && una(k.vinte, "vinta", "vinte"), k.perse && una(k.perse, "persa", "perse"), att && `${att} in attesa`].filter(Boolean).join(", ")}</span>` : '<span class="muto">mai</span>'; };
+  const su = (n) => cella(gg.filter((g) => g.gioca === n)), contro = (n) => cella(gg.filter((g) => g.contro === n));
+  const chi = (n) => (n === c.gioca ? racchetta(13, "rosso") : n === c.contro ? racchetta(13, "gomma") : "");
+  const righe = gg.map((g) => `<tr><td>${giorno(g.inizio)}</td><th scope="row"><b>${chi(g.gioca)}${esc(cognome(g.gioca))}</b><span>contro ${chi(g.contro)}${esc(cognome(g.contro))}</span></th><td>${g.vinta == null ? '<span class="muto">in attesa</span>' : esito(g.vinta)}</td></tr>`), prime = larga.matches ? righe.length : 5, altre = righe.length - prime;
+  return `<section class="mie">${titolo}<div class="coppia"><table class="faccia"><thead><tr><th scope="col">${racchetta(16, "rosso")}${esc(breve(c.gioca, c.contro))}</th><td></td><th scope="col">${racchetta(16, "gomma")}${esc(breve(c.contro, c.gioca))}</th></tr></thead><tbody>${confronto("Giocato vincente", su(c.gioca), su(c.contro))}${confronto("Giocato perdente<span>hai scelto l'avversario</span>", contro(c.gioca), contro(c.contro))}</tbody></table>
+<div class="elencomie" data-scorre="mie-${esc(chiave(c))}"><table><thead><tr><th scope="col">Data</th><th scope="col">Hai giocato</th><th scope="col">Esito</th></tr></thead><tbody>${righe.slice(0, prime).join("")}</tbody></table>${altre > 0 ? `<details data-aperto="${esc(chiave(c))}"><summary>${altre === 1 ? "Un'altra giocata" : `Altre ${altre} giocate`}</summary><table><tbody>${righe.slice(prime).join("")}</tbody></table></details>` : ""}</div></div></section>`;
+}
+
 function scheda(c, ff) {
   const f = C.finora(ff, c.p), serve = 1 / c.quota, k = chiave(c), b = c.scontri, dentro = gambe(C.giocabili(dati(), adesso())).some((x) => chiave(x) === k);
   const misura = (nome, v, classe = "") => `<div class="misura ${classe}"><dt>${nome}</dt><dd>${v == null ? '<span class="muto">pochi dati</span>' : `<span class="asta"><i style="width:${v * 100}%"></i><u style="left:${serve * 100}%"></u></span><b>${C.perc(v)}</b>`}</dd></div>`;
@@ -151,7 +164,7 @@ function scheda(c, ff) {
 <section class="decidi"><dl>${misura("Previsto dal modello", c.p, "modello")}${misura("Consigli simili riusciti", f?.riusciti)}${misura(`Serve a quota ${C.quota(c.quota)}`, serve, "serve")}</dl>
 <div class="giudizio"><p>${giudizio}</p><button class="secondario" data-gamba="${esc(k)}">${dentro ? "Togli dalla bolletta" : "Aggiungi alla bolletta"}</button></div></section>
 <div class="storia"><section><h2>Stato di forma</h2><table class="faccia"><tbody>${confronto("Vinte in 30 giorni", forma(c.forma), forma(c.forma_contro))}${confronto("Ultime partite<span>la più recente a sinistra</span>", serie(c.forma.ultime), serie(c.forma_contro.ultime))}${confronto("Partite in 24 ore", c.forma.oggi, c.forma_contro.oggi)}${confronto("Ultima partita<span>punti di ogni set</span>", ultimaGara(c.forma), ultimaGara(c.forma_contro))}</tbody></table></section>
-<section><h2>Scontri diretti</h2>${b.giocati ? `<div class="somma" role="img" aria-label="${esc(c.gioca)} ne ha vinti ${b.vinti}, ${esc(c.contro)} ${persi}"><b class="largo">${b.vinti}</b><span class="asta"><i style="width:${(b.vinti / b.giocati) * 100}%"></i></span><b class="largo">${persi}</b></div><ul class="set" aria-label="Ultimi scontri, in set">${ultimi}</ul>` : '<p class="muto">Non si sono mai incontrati nei dati raccolti.</p>'}</section></div></div></article>`;
+<section><h2>Scontri diretti</h2>${b.giocati ? `<div class="somma" role="img" aria-label="${esc(c.gioca)} ne ha vinti ${b.vinti}, ${esc(c.contro)} ${persi}"><b class="largo">${b.vinti}</b><span class="asta"><i style="width:${(b.vinti / b.giocati) * 100}%"></i></span><b class="largo">${persi}</b></div><ul class="set" aria-label="Ultimi scontri, in set">${ultimi}</ul>` : '<p class="muto">Non si sono mai incontrati nei dati raccolti.</p>'}</section></div>${mie(c)}</div></article>`;
 }
 
 const freccia = (d) => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
@@ -271,7 +284,7 @@ function disegna(sposta) {
   $("nav").innerHTML = collegata ? Object.entries(VOCI).map(([k, t]) => `<a href="#${k}"${k === vista || (k === "oggi" && vista === "partita") || (k === "classifica" && vista === "giocatore") || (k === "raccolta" && vista === "impostazioni") ? ' aria-current="page"' : ""}>${t}</a>`).join("") : "";
   $("nav").hidden = !collegata;
   $("ora").textContent = collegata && s.doc ? quoteDelle() : "";
-  const pos = Object.fromEntries([...document.querySelectorAll("[data-scorre]")].map((x) => [x.dataset.scorre, x.scrollTop]));
+  const pos = Object.fromEntries([...document.querySelectorAll("[data-scorre]")].map((x) => [x.dataset.scorre, x.scrollTop])), aperto = document.querySelector("details[open]")?.dataset.aperto;
   // un indirizzo può portare a una partita dell'altro campionato
   const k = vista === "partita" && s.doc && Object.keys(LEGHE).find((l) => C.campionato(s.doc, l)?.consigli.some((c) => chiave(c) === decodeURIComponent(arg ?? "")));
   if (k) cambiaLega(k);
@@ -285,6 +298,7 @@ function disegna(sposta) {
   }
   $("vista").innerHTML = html;
   for (const x of document.querySelectorAll("[data-scorre]")) x.scrollTop = pos[x.dataset.scorre] ?? 0;
+  for (const x of document.querySelectorAll("[data-aperto]")) x.open = x.dataset.aperto === aperto;
   if (sposta) { scrollTo(0, 0); $("vista").focus({ preventScroll: true }); }
 }
 

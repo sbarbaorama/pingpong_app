@@ -143,3 +143,19 @@ test("sul telefono il menu non sparisce con la testata", async () => {
   assert.match(leggiFile("index.html"), /<header class="testa">.*<nav id="nav"/);
   assert.doesNotMatch(leggiFile("css/app.css"), /(^|[},{])\s*(\.testa|header|nav|#nav)\s*\{[^}]*display:\s*none/m);
 });
+
+test("le giocate sui due atleti contano ogni partita una volta, con il suo esito", () => {
+  const l = (id, gioca, contro, vinta, inizio) => ({ id, lato: "c", gioca, contro, vinta, inizio });
+  const registro = [
+    { ...l("1", "Anna", "Zoe", true, 10) },                                                            // vecchio formato, senza gambe
+    { id: "2-c", lato: "b", lega: C.SETKA, vinta: null, gambe: [l("2", "Zoe", "Bea", null, 30)] },
+    { id: "2-c_3-c", lato: "b", lega: C.SETKA, vinta: false, gambe: [l("2", "Zoe", "Bea", true, 30), l("3", "Ida", "Zoe", false, 30)] },
+    { id: "4-c", lato: "b", lega: C.SETKA, tolta: true, vinta: true, gambe: [l("4", "Anna", "Zoe", true, 40)] },
+    { id: "5-c", lato: "b", lega: C.LIGA, vinta: true, gambe: [l("5", "Anna", "Zoe", true, 50)] },
+  ];
+  const gg = C.mieGiocate(registro, ["Anna", "Bea"], C.SETKA);
+  assert.deepEqual(gg.map((g) => [g.id, g.vinta]), [["2", true], ["1", true]]);
+  assert.deepEqual(C.mieGiocate([...registro].reverse(), ["Anna", "Bea"], C.SETKA).map((g) => g.vinta), [true, true]);
+  assert.deepEqual(C.mieGiocate(registro, ["Nessuno"], C.SETKA), []);
+  assert.deepEqual(C.conta([{ vinta: true }, { vinta: false }, { vinta: null }]), { n: 3, vinte: 1, perse: 1 });
+});
